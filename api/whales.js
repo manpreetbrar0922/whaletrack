@@ -78,12 +78,13 @@ export default async function handler(req, res) {
       let topBet = null;
       if (open.length) {
         const top = open[0]; // already sorted by current_value DESC
+        // Only use event_slug — market-level slugs and condition_ids give 404 on polymarket.com/event/
+        const slug = top.event_slug || null;
         topBet = {
           title:     top.title || null,
           outcome:   top.outcome || null,
           value:     Math.round(parseFloat(top.current_value || 0)),
-          // event_slug works on polymarket.com/event/ — market-level slug gives 404
-          slug:      top.event_slug || top.slug || top.condition_id || null,
+          slug,
           price:     parseFloat(top.current_price || 0),
           enteredAt: top.first_entry_at || top.last_event_at || null,
         };
@@ -116,9 +117,15 @@ export default async function handler(req, res) {
     }
   }
 
+  const POLY_HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'Origin':  'https://polymarket.com',
+    'Referer': 'https://polymarket.com/',
+  };
+
   let leaderboard = [];
   try {
-    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50');
+    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
     if (r.ok) {
       const body = await r.json();
       leaderboard = Array.isArray(body) ? body : (body.data || []);
@@ -149,6 +156,7 @@ export default async function handler(req, res) {
   }
 
   // Add known wallets not already in leaderboard top
+  const knownNotInLb = [];
   for (const [addr, name] of Object.entries(knownNames)) {
     if (seen.has(addr.toLowerCase())) continue;
     const e = leaderboard.find(t =>
@@ -157,9 +165,34 @@ export default async function handler(req, res) {
     whaleBase.push({
       name,
       address: addr,
-      pnl:     e ? Math.round(parseFloat(e.pnl || 0)) : null,  // null = not on leaderboard, show — not $0
+      pnl:     e ? Math.round(parseFloat(e.pnl || 0)) : null,
       volume:  parseFloat(e?.volume || 0),
       rank:    e?.rank || '—',
+    });
+    if (!e) knownNotInLb.push(addr.toLowerCase());
+  }
+
+  // Fetch individual PNL for known wallets not found in leaderboard
+  if (knownNotInLb.length) {
+    const pnlFetches = await Promise.allSettled(
+      knownNotInLb.map(addr =>
+        fetch(`https://data-api.polymarket.com/v2/leaderboard?user=${addr}`, { headers: POLY_HEADERS })
+          .then(r => r.ok ? r.json() : null)
+          .catch(() => null)
+      )
+    );
+    pnlFetches.forEach((result, i) => {
+      if (result.status !== 'fulfilled' || !result.value) return;
+      const data = result.value?.data || result.value;
+      if (!data || typeof data !== 'object') return;
+      const pnl = parseFloat(data.pnl || 0);
+      const rank = data.rank_pnl || '—';
+      const addr = knownNotInLb[i];
+      const whale = whaleBase.find(w => w.address.toLowerCase() === addr);
+      if (whale) {
+        whale.pnl  = Math.round(pnl);
+        whale.rank = rank;
+      }
     });
   }
 

@@ -484,7 +484,7 @@ function renderBets() {
       </div>
       <div class="bet-right">
         <div class="bet-amount">${fmtUSD(t.usdcSize)}</div>
-        <span class="copy-btn">Copy Bet →</span>
+        <span class="copy-btn">${t.slug ? 'Copy Bet →' : 'View Market →'}</span>
       </div>
     </a>`;
   }).join('');

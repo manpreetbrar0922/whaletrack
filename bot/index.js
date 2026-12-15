@@ -299,6 +299,7 @@ async function fetchActivity(address, limit = 8) {
       usdcSize:    parseFloat(t.usdc_size || t.usdcSize || 0),
       price:       parseFloat(t.price || 0),
       side:        t.side || t.type || 'BUY',
+      slug:        t.event_slug || t.eventSlug || t.slug || '',
     }));
   } catch (e) { return []; }
 }
