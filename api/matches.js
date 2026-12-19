@@ -1,3 +1,4 @@
+import { sideOf, isUndecided } from './_sides.js';
 // Vercel serverless function — whale positions grouped by World Cup market
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -66,14 +67,14 @@ export default async function handler(req, res) {
         .filter(p => {
           const title = (p.title || p.market || p.question || '').toLowerCase();
           return WC_TERMS.some(t => title.includes(t))
-            && p.redeemable === false
+            && p.redeemable === false && isUndecided(p)
             && parseFloat(p.current_value || 0) > 1;
         })
         .map(p => ({
           whaleName: whale.name,
           whaleAddr: whale.address,
           title: p.title || p.market || p.question || 'Unknown',
-          outcome: p.outcome || p.side || '?',
+          ...sideOf(p),
           value: Math.round(parseFloat(p.current_value || 0)),
           slug: p.event_slug || p.eventSlug || p.slug || p.condition_id || p.conditionId || null,
           conditionId: p.condition_id || p.conditionId || null,
@@ -88,19 +89,19 @@ export default async function handler(req, res) {
   for (const pos of flat) {
     const key = pos.conditionId || pos.slug || pos.title;
     if (!marketMap[key]) {
-      marketMap[key] = { title: pos.title, slug: pos.slug, bets: [] };
+      marketMap[key] = { title: pos.title, slug: pos.slug, bets: [], sideA: pos.sideA, sideB: pos.sideB };
     }
     marketMap[key].bets.push({
       whale: pos.whaleName,
-      outcome: pos.outcome,
+      outcome: pos.outcome, side: pos.side,
       value: pos.value,
     });
   }
 
   const result = Object.values(marketMap)
     .map(m => {
-      const yesValue = m.bets.filter(b => b.outcome === 'Yes').reduce((s, b) => s + b.value, 0);
-      const noValue  = m.bets.filter(b => b.outcome === 'No').reduce((s, b) => s + b.value, 0);
+      const yesValue = m.bets.filter(b => b.side === 0).reduce((s, b) => s + b.value, 0);
+      const noValue  = m.bets.filter(b => b.side === 1).reduce((s, b) => s + b.value, 0);
       const totalValue = m.bets.reduce((s, b) => s + b.value, 0);
       return { ...m, yesValue, noValue, totalValue };
     })

@@ -2709,7 +2709,7 @@ function renderPositions(positions, whale, wrColor, pnlClass, pnlSign) {
           // Only show Copy Bet for genuinely open positions (redeemable=false, has value)
           // redeemable=true = already cashed out → dead link. Show status badge instead.
           // A price at 0¢ or 100¢ means the result is already in, so there's nothing to copy
-          const isOpen = p.redeemable === false && size > 0.5 && curPrice > 0.02 && curPrice < 0.98;
+          const isOpen = p.redeemable === false && size > 0.5 && curPrice > 0.005 && curPrice < 0.995;
           const isDecided = p.redeemable === false && !isOpen;
           const isWon  = p.redeemable === true && size > 0;
           const safeTitle = title.replace(/&/g,'&amp;').replace(/"/g,'&quot;');

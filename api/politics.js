@@ -1,3 +1,4 @@
+import { sideOf, isUndecided } from './_sides.js';
 // Vercel serverless function — whale positions grouped by politics market
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -74,7 +75,7 @@ export default async function handler(req, res) {
   const marketMap = {};
   await Promise.all(whales.map(async whale => {
     try {
-      const r = await fetch(`https://data-api.polymarket.com/v2/positions?user=${whale.address}&sizeThreshold=0&limit=100`);
+      const r = await fetch(`https://data-api.polymarket.com/v2/positions?user=${whale.address}&sizeThreshold=0&limit=100&sortBy=current_value&sortDirection=DESC`);
       if (!r.ok) return;
       const body = await r.json();
       const positions = Array.isArray(body) ? body : (body.data || []);
@@ -89,12 +90,15 @@ export default async function handler(req, res) {
           marketMap[key] = { title, slug, bets: [], yesValue: 0, noValue: 0, totalValue: 0 };
         }
         // Skip resolved/redeemable positions — market has already settled
-        if (p.redeemable === true) continue;
+        if (p.redeemable === true || !isUndecided(p)) continue;
         const value   = parseFloat(p.current_value || p.value || 0);
         if (value <= 0) continue;
-        const outcome = (p.outcome || '').toLowerCase() === 'yes' ? 'Yes' : 'No';
-        marketMap[key].bets.push({ whale: whale.name, outcome, value });
-        if (outcome === 'Yes') marketMap[key].yesValue += value;
+        const { outcome, side, sideA, sideB } = sideOf(p);
+        marketMap[key].bets.push({ whale: whale.name, outcome, side, value });
+        marketMap[key].sideA = sideA;
+        marketMap[key].sideB = sideB;
+        // yesValue / noValue are the first and second side of the market
+        if (side === 0) marketMap[key].yesValue += value;
         else                   marketMap[key].noValue  += value;
         marketMap[key].totalValue += value;
       }

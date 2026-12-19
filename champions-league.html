@@ -528,15 +528,16 @@ function renderMarkets(markets) {
     const total      = m.totalValue || 0;
     const yesPct     = total > 0 ? Math.round((m.yesValue / total) * 100) : 0;
     const noPct      = 100 - yesPct;
-    const whaleCount = m.bets ? m.bets.length : 0;
-    const dominantSide  = m.yesValue >= m.noValue ? 'YES' : 'NO';
-    const dominantColor = dominantSide === 'YES' ? 'var(--green)' : 'var(--red)';
+    const whaleCount = new Set((m.bets || []).map(b => b.whale)).size;
+    const sideA = m.sideA || 'Yes', sideB = m.sideB || 'No';
+    const dominantSide  = m.yesValue >= m.noValue ? sideA : sideB;
+    const dominantColor = dominantSide === sideA ? 'var(--green)' : 'var(--red)';
 
     const tweetText = encodeURIComponent(
       `🏆 Smart money on the Champions League:\n\n` +
       `"${m.title.slice(0, 60)}"\n\n` +
       `🐋 ${whaleCount} whale${whaleCount!==1?'s':''} · $${total.toLocaleString()} total\n` +
-      `YES: ${yesPct}% · NO: ${noPct}%\n\n` +
+      `${sideA}: ${yesPct}% · ${sideB}: ${noPct}%\n\n` +
       `Track whale money → whaletrack.app/champions-league`
     );
 
@@ -552,8 +553,8 @@ function renderMarkets(markets) {
         </div>
         <div style="margin-bottom:10px">
           <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
-            <span style="color:var(--green);font-weight:700">YES — ${fmtUSD(m.yesValue)} (${yesPct}%)</span>
-            <span style="color:var(--red);font-weight:700">NO — ${fmtUSD(m.noValue)} (${noPct}%)</span>
+            <span style="color:var(--green);font-weight:700">${sideA} — ${fmtUSD(m.yesValue)} (${yesPct}%)</span>
+            <span style="color:var(--red);font-weight:700">${sideB} — ${fmtUSD(m.noValue)} (${noPct}%)</span>
           </div>
           <div style="display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px">
             <div style="width:${yesPct}%;background:var(--green);border-radius:6px 0 0 6px;min-width:${yesPct>0?'4px':'0'}"></div>
@@ -562,7 +563,7 @@ function renderMarkets(markets) {
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px">
           ${(m.bets || []).map(b => `
-            <span style="font-size:11px;padding:2px 8px;border-radius:12px;background:${b.outcome==='Yes'?'rgba(63,185,80,0.15)':'rgba(248,81,73,0.15)'};color:${b.outcome==='Yes'?'var(--green)':'var(--red)'}">
+            <span style="font-size:11px;padding:2px 8px;border-radius:12px;background:${b.side === 0?'rgba(63,185,80,0.15)':'rgba(248,81,73,0.15)'};color:${b.side === 0?'var(--green)':'var(--red)'}">
               ${b.whale} · ${b.outcome} · ${fmtUSD(b.value)}
             </span>
           `).join('')}
