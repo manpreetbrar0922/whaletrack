@@ -113,7 +113,7 @@ async function fetchWhaleData() {
     seen.add(addr);
     const rawName = (t.user_name || t.userName || t.x_username || t.xUsername || '').replace(/ - \d{3,}$/, '').trim();
     whales.push({
-      name:    KNOWN_NAMES[addr] || (rawName && !rawName.startsWith('0x') ? rawName : addrShort(t.user_id || t.proxyWallet)),
+      name:    KNOWN_NAMES[addr] || (rawName && !rawName.startsWith('0x') ? rawName.replace(/[<>"'`\\]/g, '') : addrShort(t.user_id || t.proxyWallet)),
       address: t.user_id || t.proxyWallet || addr,
       pnl:     Math.round(parseFloat(t.pnl || 0)),
       rank:    t.rank || '—',
@@ -226,7 +226,7 @@ function buildEmail(whales, activity, consensus, date) {
     const title   = (a.title || a.market || a.question || 'Unknown market').slice(0, 55);
     const outcome = (a.outcome || a.side || '').toLowerCase() === 'yes' ? '🟢 YES' : '🔴 NO';
     const size    = fmtUSD(parseFloat(a.usdcSize || a.size || 0));
-    const name    = a.pseudonym || a.name || addrShort(a.proxyWallet || '');
+    const name    = String(a.pseudonym || a.name || addrShort(a.proxyWallet || '')).replace(/[<>"'`\\]/g, '');
     return `
       <div style="padding:12px 0;border-bottom:1px solid #21262d;">
         <div style="font-size:13px;font-weight:600;color:#e6edf3;margin-bottom:4px">${title}${title.length >= 55 ? '…' : ''}</div>
@@ -339,9 +339,10 @@ export default async function handler(req, res) {
     });
   }
 
-  // Optional: protect with a secret so random people can't trigger it
+  // The daily email is switched off. It only runs with CRON_SECRET, so that
+  // strangers can't email every subscriber
   const secret = process.env.CRON_SECRET;
-  if (secret && req.headers['authorization'] !== `Bearer ${secret}`) {
+  if (!secret || req.headers['authorization'] !== `Bearer ${secret}`) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 

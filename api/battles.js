@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     if (!raw) return null;
     if (/^0x[0-9a-fA-F]{8}/i.test(raw)) return null;
     if (raw.length > 42) return null;
-    return raw;
+    return raw.replace(/[<>"'`\\]/g, '') || null;
   }
 
   // Build whale list (leaderboard top 10 + known wallets)

@@ -1,0 +1,27 @@
+# Files that must not be published on the website
+.env*
+.claude/
+/data/
+/bot/
+/video/
+/video_output/
+/whaletrack-extension/
+
+# local scripts and notes
+/*.js
+*.cjs
+*.sh
+*.md
+*.yml
+*.log
+*.pid
+
+# bot state and customer records
+/daily_recap_sent.json
+/dead_slugs.json
+/fed_tweet_fired.json
+/trending_tweeted.json
+/tweet_queue.json
+/twitter_*.json
+/webhook_customers.json
+/latest_issues.txt

@@ -109,8 +109,7 @@ export default async function handler(req, res) {
     } catch (_) {}
 
     const displayName = knownNames[address]
-      || leaderboardEntry?.user_name
-      || leaderboardEntry?.x_username
+      || String(leaderboardEntry?.user_name || leaderboardEntry?.x_username || '').replace(/[<>"'`\\]/g, '')
       || null;
 
     return res.status(200).json({

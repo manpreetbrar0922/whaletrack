@@ -3,6 +3,8 @@
 // Method 2: Manual API key paste
 // Credentials stored in Upstash KV (30-day TTY)
 
+import crypto from 'crypto';
+
 const KV_BASE  = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 const CLOB_HOST = 'https://clob.polymarket.com';
@@ -39,6 +41,27 @@ async function derivePolymarketCreds(address, signature, timestamp, nonce = 0) {
     throw new Error(`CLOB derive failed (${r.status}): ${txt.slice(0, 200)}`);
   }
   return await r.json(); // { apiKey, secret, passphrase }
+}
+
+// Ask Polymarket whether these API credentials really belong to this wallet.
+// Without this, anyone could overwrite another wallet's saved connection.
+async function credsMatchWallet(address, apiKey, secret, passphrase) {
+  const path      = '/auth/api-keys';
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const signature = crypto.createHmac('sha256', Buffer.from(secret, 'base64'))
+    .update(timestamp + 'GET' + path)
+    .digest('base64').replace(/\+/g, '-').replace(/\//g, '_');
+  const r = await fetch(`${CLOB_HOST}${path}`, {
+    headers: {
+      'POLY_ADDRESS':    address,
+      'POLY_SIGNATURE':  signature,
+      'POLY_TIMESTAMP':  timestamp,
+      'POLY_API_KEY':    apiKey,
+      'POLY_PASSPHRASE': passphrase,
+    },
+    signal: AbortSignal.timeout(10000),
+  });
+  return r.ok;
 }
 
 export default async function handler(req, res) {
@@ -109,13 +132,25 @@ export default async function handler(req, res) {
   if (method === 'apikey') {
     if (!apiKey) return res.status(400).json({ error: 'apiKey required' });
     if (apiKey.length < 10) return res.status(400).json({ error: 'Invalid API key' });
+    if (!secret || !passphrase)
+      return res.status(400).json({ error: 'API secret and passphrase are required' });
+
+    let verified = false;
+    try {
+      verified = await credsMatchWallet(address, apiKey, String(secret), String(passphrase));
+    } catch (e) {
+      console.error('[connect-wallet] verify error:', e.message);
+      return res.status(503).json({ error: 'Could not reach Polymarket. Please try again.' });
+    }
+    if (!verified)
+      return res.status(401).json({ error: 'These API credentials do not match this wallet address.' });
 
     await kvSet(`wt:wallet:${addr}`, {
       method:      'apikey',
       address:     addr,
       apiKey,
-      secret:      secret     || '',
-      passphrase:  passphrase || '',
+      secret,
+      passphrase,
       derivedFrom: 'manual',
       connectedAt: new Date().toISOString(),
     });

@@ -359,7 +359,7 @@ async function refreshData() {
     allData = data.map(t => ({
       ...t,
       proxyWallet: (t.user_id || t.proxyWallet || '').toLowerCase(),
-      userName: t.user_name || t.userName || '',
+      userName: String(t.user_name || t.userName || '').replace(/[<>"'`\\]/g, ''),
       pnl: t.pnl || 0,
       vol: t.volume || t.vol || 0,
     }));

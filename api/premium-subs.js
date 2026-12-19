@@ -19,7 +19,7 @@ export default async function handler(req, res) {
 
   // Auth check
   const secret = req.query.secret || req.headers['x-internal-secret'];
-  if (SECRET && secret !== SECRET) {
+  if (!SECRET || secret !== SECRET) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 

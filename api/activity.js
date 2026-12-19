@@ -13,9 +13,15 @@ export default async function handler(req, res) {
     '0x4bff30af91642dc7d2b19a8664378fe55c45fc26': 'Sassy-Bucket',
   };
 
+  const POLY_HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'Origin':  'https://polymarket.com',
+    'Referer': 'https://polymarket.com/',
+  };
+
   try {
     // Get top whale addresses from leaderboard
-    const lbRes = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50');
+    const lbRes = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
     const lbJson = lbRes.ok ? await lbRes.json() : {};
     const leaderboard = Array.isArray(lbJson) ? lbJson : (lbJson.data || []);
 
@@ -56,7 +62,7 @@ export default async function handler(req, res) {
         if (!outcome) outcome = '—';
 
         const rawName = t.name || t.pseudonym || '';
-        const safeName = (rawName && !/^0x[0-9a-fA-F]{8}/i.test(rawName) && rawName.length <= 42) ? rawName : null;
+        const safeName = (rawName && !/^0x[0-9a-fA-F]{8}/i.test(rawName) && rawName.length <= 42) ? rawName.replace(/[<>"'`\\]/g, '') : null;
         all.push({
           whale:     KNOWN_NAMES[addr] || safeName || addr.slice(0,6) + '…' + addr.slice(-4),
           address:   t.proxy_wallet || t.proxyWallet || '',

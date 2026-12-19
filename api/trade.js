@@ -10,7 +10,8 @@ import crypto from 'crypto';
 
 const KV_BASE   = process.env.KV_REST_API_URL;
 const KV_TOKEN  = process.env.KV_REST_API_TOKEN;
-const CLOB_HOST = 'https://clob.polymarket.com';
+const CLOB_HOST     = 'https://clob.polymarket.com';
+const BUILDER_CODE  = '0xbd9257fdb4d5c66e94081e46be5046e923c8265475436b2fee4b938f118980a6';
 
 // ── KV helper ────────────────────────────────────────────────────────────────
 async function kvGet(key) {
@@ -31,7 +32,9 @@ function buildHmacHeaders(apiKey, apiSecret, passphrase, walletAddress, method, 
   const secretBuf = Buffer.from(apiSecret, 'base64');
   const sig       = crypto.createHmac('sha256', secretBuf)
                           .update(message)
-                          .digest('base64');
+                          .digest('base64')
+                          .replace(/\+/g, '-')
+                          .replace(/\//g, '_');
 
   return {
     'Content-Type':   'application/json',
@@ -93,7 +96,7 @@ export default async function handler(req, res) {
     });
 
   try {
-    const body    = { order: signedOrder, orderType };
+    const body    = { order: signedOrder, orderType, builder: BUILDER_CODE };
     const bodyStr = JSON.stringify(body);
     const path    = '/order';
 

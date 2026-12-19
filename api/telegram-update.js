@@ -32,6 +32,12 @@ async function notifyAdmin(msg) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
+  // Telegram sends this header when setWebhook was given a secret_token
+  const hookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (hookSecret && req.headers['x-telegram-bot-api-secret-token'] !== hookSecret) {
+    return res.status(401).end();
+  }
+
   let update;
   try {
     const chunks = [];

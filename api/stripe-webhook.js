@@ -22,31 +22,37 @@ const KV_TOKEN              = process.env.KV_REST_API_TOKEN;
 // Read raw body from request stream (needed for Stripe signature verification)
 function getRawBody(req) {
   return new Promise((resolve, reject) => {
-    let body = '';
-    req.on('data', chunk => { body += chunk.toString(); });
-    req.on('end', () => resolve(body));
+    const chunks = [];
+    req.on('data', chunk => chunks.push(Buffer.from(chunk)));
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
 }
 
-// Verify Stripe webhook signature
-function verifyStripeSignature(rawBody, signature, secret) {
+// Verify Stripe webhook signature (rejects messages older than 5 minutes)
+function verifyStripeSignature(rawBody, header, secret) {
   try {
-    const parts    = signature.split(',').reduce((acc, part) => {
-      const [k, v] = part.split('=');
-      acc[k] = v;
-      return acc;
-    }, {});
-    const timestamp = parts['t'];
-    const sig       = parts['v1'];
-    if (!timestamp || !sig) return false;
+    const parts = header.split(',').map(p => p.split('='));
+    const timestamp = parts.find(([k]) => k === 't')?.[1];
+    if (!timestamp || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
 
-    const payload  = `${timestamp}.${rawBody}`;
-    const expected = crypto.createHmac('sha256', secret).update(payload).digest('hex');
-    return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+    const expected = Buffer.from(
+      crypto.createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex'));
+    // Stripe can send several v1 signatures while a secret is being rotated
+    return parts.some(([k, v]) => {
+      if (k !== 'v1' || !v) return false;
+      const got = Buffer.from(v);
+      return got.length === expected.length && crypto.timingSafeEqual(got, expected);
+    });
   } catch {
     return false;
   }
+}
+
+// Make customer-typed text safe to place inside HTML
+function escapeHtml(value) {
+  return String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // Generate a single-use Telegram invite link (expires in 24h)
@@ -87,7 +93,7 @@ async function kickMember(telegramUserId) {
 // Notify admin on cancellation
 async function notifyAdminCancellation(email, name, telegramUserId) {
   const kicked = telegramUserId ? '✅ Auto-kicked from channel.' : '⚠️ Telegram ID unknown — kick manually.';
-  const msg = `🚫 <b>Subscription Cancelled</b>\n\n📧 ${email}\n👤 ${name || 'Unknown'}\n\n${kicked}`;
+  const msg = `🚫 <b>Subscription Cancelled</b>\n\n📧 ${escapeHtml(email)}\n👤 ${escapeHtml(name || 'Unknown')}\n\n${kicked}`;
   await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -101,7 +107,7 @@ async function sendInviteEmail(email, inviteLink, customerName) {
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d1117;padding:32px;border-radius:12px;max-width:520px;margin:0 auto">
       <div style="font-size:32px;margin-bottom:8px">🐋</div>
       <h1 style="color:#e6edf3;font-size:22px;margin:0 0 8px">Welcome to WhaleTrack Premium!</h1>
-      <p style="color:#8b949e;font-size:14px;margin:0 0 24px">Hi${customerName ? ' ' + customerName : ''}! Your subscription is active. Click below to join the private Telegram channel.</p>
+      <p style="color:#8b949e;font-size:14px;margin:0 0 24px">Hi${customerName ? ' ' + escapeHtml(customerName) : ''}! Your subscription is active. Click below to join the private Telegram channel.</p>
 
       <div style="background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin-bottom:24px">
         <div style="font-size:13px;color:#8b949e;margin-bottom:12px">You'll get inside the channel:</div>
@@ -182,7 +188,7 @@ async function sendTelegramDM(chatId, text) {
 // Notify admin on Telegram
 async function notifyAdmin(email, inviteLink, chatId) {
   const botStatus = chatId ? `✅ Bot access auto-granted (ID: ${chatId})` : `⚠️ No WhaleTrack ID entered — grant manually with /addpremium`;
-  const msg = `✅ <b>New Premium Subscriber!</b>\n\n📧 ${email}\n🔗 ${inviteLink}\n\n${botStatus}\n💰 $9/mo`;
+  const msg = `✅ <b>New Premium Subscriber!</b>\n\n📧 ${escapeHtml(email)}\n🔗 ${inviteLink}\n\n${botStatus}\n💰 $9/mo`;
   await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -196,12 +202,14 @@ export default async function handler(req, res) {
   const rawBody  = await getRawBody(req);
   const signature = req.headers['stripe-signature'];
 
-  // Verify webhook signature
-  if (STRIPE_WEBHOOK_SECRET && signature) {
-    if (!verifyStripeSignature(rawBody, signature, STRIPE_WEBHOOK_SECRET)) {
-      console.error('[stripe-webhook] Invalid signature');
-      return res.status(400).json({ error: 'Invalid signature' });
-    }
+  // Every request must carry a valid Stripe signature
+  if (!STRIPE_WEBHOOK_SECRET) {
+    console.error('[stripe-webhook] STRIPE_WEBHOOK_SECRET is not set');
+    return res.status(500).json({ error: 'Webhook not configured' });
+  }
+  if (!signature || !verifyStripeSignature(rawBody, signature, STRIPE_WEBHOOK_SECRET)) {
+    console.error('[stripe-webhook] Invalid signature');
+    return res.status(400).json({ error: 'Invalid signature' });
   }
 
   let event;
@@ -263,7 +271,7 @@ export default async function handler(req, res) {
       } catch (emailErr) {
         console.error(`[stripe-webhook] Email failed for ${email}:`, emailErr.message);
         const fallbackMsg =
-          `⚠️ <b>Email delivery FAILED</b>\n\n📧 ${email}\n❌ ${emailErr.message}\n\nForward invite manually:\n${inviteLink}`;
+          `⚠️ <b>Email delivery FAILED</b>\n\n📧 ${escapeHtml(email)}\n❌ ${escapeHtml(emailErr.message)}\n\nForward invite manually:\n${inviteLink}`;
         await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

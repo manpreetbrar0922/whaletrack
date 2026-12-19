@@ -142,7 +142,7 @@ export default async function handler(req, res) {
     seen.add(addr);
     const rawName = (t.user_name || t.x_username || '').replace(/ - \d{3,}$/, '').trim();
     // Reject hex addresses / conditionIds used as display names
-    const cleanName = (rawName && !/^0x[0-9a-fA-F]{8}/i.test(rawName) && rawName.length <= 42) ? rawName : null;
+    const cleanName = (rawName && !/^0x[0-9a-fA-F]{8}/i.test(rawName) && rawName.length <= 42) ? rawName.replace(/[<>"'`\\]/g, '') : null;
     const displayName = knownNames[addr]
       || cleanName
       || addrShort(t.user_id);

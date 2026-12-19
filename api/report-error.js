@@ -20,13 +20,15 @@ export default async function handler(req, res) {
     recentErrors.add(sig);
     setTimeout(() => recentErrors.delete(sig), 10 * 60 * 1000); // forget after 10 min
 
+    const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
     const text = [
       `🚨 <b>WhaleTrack JS Error</b>`,
       ``,
-      `<code>${(message || '').slice(0, 200)}</code>`,
+      `<code>${esc(String(message).slice(0, 200))}</code>`,
       ``,
-      `📍 Page: ${page || url || 'unknown'}`,
-      `📱 ${(userAgent || '').slice(0, 80)}`,
+      `📍 Page: ${esc(String(page || url || 'unknown').slice(0, 200))}`,
+      `📱 ${esc(String(userAgent || '').slice(0, 80))}`,
     ].join('\n');
 
     await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {

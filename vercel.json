@@ -27,7 +27,6 @@
     { "source": "/markets",               "destination": "/markets.html"               }
   ],
   "crons": [
-    { "path": "/api/daily-email",  "schedule": "0 14 * * *" },
     { "path": "/api/daily-email?mode=health", "schedule": "0 8 * * *" }
   ]
 }

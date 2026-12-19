@@ -61,12 +61,18 @@ export default async function handler(req, res) {
     if (!raw) return null;
     if (/^0x[0-9a-fA-F]{8}/i.test(raw)) return null;
     if (raw.length > 42) return null;
-    return raw;
+    return raw.replace(/[<>"'`\\]/g, '') || null;
   }
+
+  const POLY_HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'Origin':  'https://polymarket.com',
+    'Referer': 'https://polymarket.com/',
+  };
 
   let leaderboard = [];
   try {
-    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50');
+    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
     if (r.ok) { const j = await r.json(); leaderboard = Array.isArray(j) ? j : (j.data || []); }
   } catch (e) {}
 
