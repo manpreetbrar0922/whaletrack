@@ -513,67 +513,21 @@
     });
   });
 
-  // ── Fetch whale activity ──────────────────────────────────────────────
-  async function fetchActivity(address) {
-    const res = await fetch(
-      `https://data-api.polymarket.com/activity?user=${address}&limit=200`,
-      { headers: { 'Accept': 'application/json' } }
-    );
+  // ── Fetch the whale's finished bets (wins and losses) ─────────────────
+  async function fetchResults(address, days) {
+    const res = await fetch(`/api/whales?address=${address}&days=${days}`);
     if (!res.ok) throw new Error('API error ' + res.status);
     return res.json();
   }
 
   // ── ROI calculation ───────────────────────────────────────────────────
-  function calculateROI(trades, userAmount, days) {
-    const cutoff = Date.now() / 1000 - days * 86400;
-    const recent = trades.filter(t => (t.timestamp || 0) >= cutoff);
-
-    // Group by market slug + outcome
-    const markets = {};
-    for (const t of recent) {
-      const key = `${t.slug || t.conditionId || 'unknown'}-${t.outcome || t.outcomeIndex || '?'}`;
-      if (!markets[key]) {
-        markets[key] = {
-          title:    t.title || 'Unknown Market',
-          outcome:  t.outcome || String(t.outcomeIndex ?? ''),
-          buys:     [],
-          sells:    [],
-          redeems:  [],
-        };
-      }
-      const m = markets[key];
-      if (t.type === 'REDEEM') {
-        m.redeems.push(parseFloat(t.usdcSize || 0));
-      } else if (t.side === 'BUY') {
-        m.buys.push(parseFloat(t.usdcSize || 0));
-      } else if (t.side === 'SELL') {
-        m.sells.push(parseFloat(t.usdcSize || 0));
-      }
-    }
-
-    // Calculate per-market P&L
-    let totalInvested = 0;
-    let totalReturned = 0;
-    const tradeResults = [];
-
-    for (const m of Object.values(markets)) {
-      const invested = m.buys.reduce((s, v) => s + v, 0);
-      if (invested < 1) continue; // skip dust
-
-      const received = m.sells.reduce((s, v) => s + v, 0)
-                     + m.redeems.reduce((s, v) => s + v, 0);
-
-      totalInvested += invested;
-
-      if (received < 1) {
-        // Still open — skip from P&L
-        tradeResults.push({ title: m.title, outcome: m.outcome, invested, pnl: 0, status: 'open' });
-      } else {
-        const pnl = received - invested;
-        totalReturned += received;
-        tradeResults.push({ title: m.title, outcome: m.outcome, invested, pnl, status: pnl >= 0 ? 'win' : 'loss' });
-      }
-    }
+  function calculateROI(results, userAmount) {
+    const clean = v => String(v || '').replace(/[<>"'`\\]/g, '');
+    const tradeResults = results
+      .filter(r => r.cost >= 1)
+      .map(r => ({ title: clean(r.title), outcome: clean(r.outcome), invested: r.cost, pnl: r.pnl, status: r.pnl >= 0 ? 'win' : 'loss' }));
+    const totalInvested = tradeResults.reduce((sum, t) => sum + t.invested, 0);
+    const totalReturned = tradeResults.reduce((sum, t) => sum + t.invested + t.pnl, 0);
 
     const closed = tradeResults.filter(t => t.status !== 'open');
     if (totalInvested < 1 || closed.length === 0) return null;
@@ -638,14 +592,14 @@
       </div>`;
 
     try {
-      const activity = await fetchActivity(addr);
+      const data = await fetchResults(addr, selectedDays);
 
-      if (!Array.isArray(activity) || activity.length === 0) {
-        resultsEl.innerHTML = `<div class="error-msg">⚠️ No trade data found. This whale may be inactive.</div>`;
+      if (!data.complete) {
+        resultsEl.innerHTML = `<div class="error-msg">⚠️ This whale has too many bets to add up accurately.<br>Please pick another whale.</div>`;
         return;
       }
 
-      const result = calculateROI(activity, amount, selectedDays);
+      const result = calculateROI(data.results, amount);
 
       if (!result) {
         resultsEl.innerHTML = `<div class="error-msg">⚠️ Not enough resolved trades in this period.<br>Try selecting a longer time window (90 days).</div>`;

@@ -129,7 +129,7 @@
 
   <div class="stats-grid">
     <div class="stat-card"><div class="stat-value green" id="stat-winrate">—</div><div class="stat-label">Win Rate</div></div>
-    <div class="stat-card"><div class="stat-value blue"  id="stat-pnl">—</div><div class="stat-label">Total P&amp;L</div></div>
+    <div class="stat-card"><div class="stat-value blue"  id="stat-pnl">—</div><div class="stat-label">All-time P&amp;L</div></div>
     <div class="stat-card"><div class="stat-value"       id="stat-volume">—</div><div class="stat-label">Total Volume</div></div>
   </div>
 
@@ -190,11 +190,32 @@
 <script>
 const ADDR = '0x09b428f7c2b469786286214aa5c90dd9015f7320';
 function fmtUSD(n){n=Math.abs(parseFloat(n)||0);if(n>=1e6)return'$'+(n/1e6).toFixed(1)+'M';if(n>=1e3)return'$'+(n/1e3).toFixed(0)+'K';return'$'+n.toFixed(0);}
-async function loadStats(){try{const r=await fetch(`https://data-api.polymarket.com/v1/leaderboard?limit=50`);const d=await r.json();const me=(Array.isArray(d)?d:[]).find(t=>(t.proxyWallet||'').toLowerCase()===ADDR);if(me){if(me.pnl)document.getElementById('stat-pnl').textContent=fmtUSD(me.pnl);if(me.volume)document.getElementById('stat-volume').textContent=fmtUSD(me.volume);}}catch(e){}}
-async function loadTrades(){try{const r=await fetch(`https://data-api.polymarket.com/activity?user=${ADDR}&limit=8`);const trades=await r.json();const list=document.getElementById('trades-list');if(!Array.isArray(trades)||!trades.length){list.innerHTML='<div class="trade-card" style="color:#8b949e;text-align:center">No recent trades found</div>';return;}list.innerHTML=trades.filter(t=>t.side==='BUY'||t.side==='SELL').slice(0,6).map(t=>{const amt=fmtUSD(t.usdcSize||0);const price=Math.round((parseFloat(t.price)||0)*100);const title=(t.title||'Unknown Market').slice(0,70);const time=t.timestamp?new Date(t.timestamp*1000).toLocaleDateString():'';const side=t.side==='SELL'?'🔴 Exited':(t.outcome==='Yes'?'<span class="outcome-yes">🟢 YES</span>':'<span class="outcome-no">🔴 NO</span>');return`<div class="trade-card"><div class="trade-top"><div class="trade-title">${title}</div><div class="trade-amount">${amt}</div></div><div class="trade-meta">${side} @ ${price}¢ · ${time}</div></div>`;}).join('');}catch(e){document.getElementById('trades-list').innerHTML='<div class="trade-card" style="color:#8b949e;text-align:center">Could not load trades</div>';}}
+// Polymarket retired its v1 data API; this returns v2 rows with the field names used below
+async function polyActivity(address, limit) {
+  const r = await fetch(`https://data-api.polymarket.com/v2/activity?user=${address}&limit=${limit}`);
+  if (!r.ok) throw new Error('API error ' + r.status);
+  return ((await r.json()).data || []).map(t => ({
+    ...t,
+    usdcSize: t.usdc_size,
+    transactionHash: t.transaction_hash,
+    title: String(t.title || '').replace(/[<>"'`\\]/g, ''),
+    outcome: String(t.outcome || '').replace(/[<>"'`\\]/g, ''),
+  }));
+}
+
+let statsRequest;
+function whaleStats(){return statsRequest||(statsRequest=fetch(`/api/whales?address=${ADDR}`).then(r=>{if(!r.ok)throw new Error('API '+r.status);return r.json();}));}
+
+async function loadStats(){try{const d=await whaleStats();
+  if(d.winRate!=='—')document.getElementById('stat-winrate').textContent=d.winRate+'%';
+  if(d.pnlAll!==null){const el=document.getElementById('stat-pnl');el.textContent=(d.pnlAll<0?'-':'+')+fmtUSD(d.pnlAll);el.style.color=d.pnlAll<0?'#f85149':'#3fb950';}
+  if(d.volume)document.getElementById('stat-volume').textContent=fmtUSD(d.volume);
+}catch(e){}}
+
+async function loadTrades(){try{const trades=await polyActivity(ADDR,40);const list=document.getElementById('trades-list');if(!Array.isArray(trades)||!trades.length){list.innerHTML='<div class="trade-card" style="color:#8b949e;text-align:center">No recent trades found</div>';return;}list.innerHTML=trades.filter(t=>t.side==='BUY'||t.side==='SELL').slice(0,6).map(t=>{const amt=fmtUSD(t.usdcSize||0);const price=Math.round((parseFloat(t.price)||0)*100);const title=(t.title||'Unknown Market').slice(0,70);const time=t.timestamp?new Date(t.timestamp*1000).toLocaleDateString():'';const side=t.side==='SELL'?'🔴 Exited':(t.outcome==='Yes'?'<span class="outcome-yes">🟢 YES</span>':'<span class="outcome-no">🔴 NO</span>');return`<div class="trade-card"><div class="trade-top"><div class="trade-title">${title}</div><div class="trade-amount">${amt}</div></div><div class="trade-meta">${side} @ ${price}¢ · ${time}</div></div>`;}).join('');}catch(e){document.getElementById('trades-list').innerHTML='<div class="trade-card" style="color:#8b949e;text-align:center">Could not load trades</div>';}}
 const CAT_CFG={politics:{label:'Politics',icon:'🏛️',color:'#58a6ff'},crypto:{label:'Crypto',icon:'🪙',color:'#F7931A'},sports:{label:'Sports',icon:'🏈',color:'#3fb950'},tech:{label:'Tech',icon:'💻',color:'#a855f7'},other:{label:'Other',icon:'❓',color:'#8b949e'}};
 function detectCat(t){t=(t||'').toLowerCase();if(/bitcoin|btc|eth|ethereum|crypto|solana|\bsol\b|doge|xrp|\bcoin\b|token|defi|binance/.test(t))return'crypto';if(/trump|biden|harris|election|president|senate|democrat|republican|congress|\bvote\b|political|tariff/.test(t))return'politics';if(/\bnba\b|\bnfl\b|\bnhl\b|\bmlb\b|ufc|mma|\bfight\b|soccer|football|basketball|sport|champion|world.cup|super.bowl|playoffs|tennis|golf|\bf1\b|formula/.test(t))return'sports';if(/\bai\b|gpt|openai|microsoft|apple|google|tesla|elon|musk|spacex|tech/.test(t))return'tech';return'other';}
-async function loadCategoryBreakdown(){const el=document.getElementById('cat-breakdown');if(!el)return;try{const r=await fetch(`https://data-api.polymarket.com/activity?user=${ADDR}&limit=200`);const trades=await r.json();if(!Array.isArray(trades)||!trades.length)return;const mkts={};for(const t of trades){const k=(t.title||'?').slice(0,120);if(!mkts[k])mkts[k]={cat:detectCat(k),buys:[],sells:[]};if(t.side==='BUY')mkts[k].buys.push(parseFloat(t.price)||0);if(t.side==='SELL')mkts[k].sells.push(parseFloat(t.price)||0);}const cats={};for(const[k,m]of Object.entries(mkts)){const c=m.cat;if(!cats[c])cats[c]={w:0,l:0};if(!m.buys.length)continue;const ab=m.buys.reduce((a,b)=>a+b,0)/m.buys.length;if(m.sells.length){const as2=m.sells.reduce((a,b)=>a+b,0)/m.sells.length;if(as2>ab+0.05||as2>=0.95)cats[c].w++;else cats[c].l++;}else{if(Math.max(...m.buys)>=0.95)cats[c].w++;}}const rows=Object.entries(CAT_CFG).filter(([k])=>cats[k]&&(cats[k].w+cats[k].l>0)).map(([k,cfg])=>{const{w,l}=cats[k];const tot=w+l;const pct=tot?Math.round(w/tot*100):0;const col=pct>=60?'#3fb950':pct>=45?'#F7931A':'#f85149';return`<div class="cat-row"><span class="cat-icon">${cfg.icon}</span><span class="cat-label">${cfg.label}</span><div class="cat-bar-wrap"><div class="cat-bar" style="width:${pct}%;background:${cfg.color}"></div></div><span class="cat-winrate" style="color:${col}">${pct}%</span><span class="cat-stats">${w}W ${l}L</span></div>`;}).join('');if(rows)el.innerHTML=`<h2>Performance by Category</h2>${rows}`;}catch(e){}}
+async function loadCategoryBreakdown(){const el=document.getElementById('cat-breakdown');if(!el)return;try{const data=await whaleStats();const cats={};for(const x of data.results||[]){const c=detectCat(x.title);if(!cats[c])cats[c]={w:0,l:0};if(x.pnl>0)cats[c].w++;else if(x.pnl<0)cats[c].l++;}const rows=Object.entries(CAT_CFG).filter(([k])=>cats[k]&&(cats[k].w+cats[k].l>0)).map(([k,cfg])=>{const{w,l}=cats[k];const tot=w+l;const pct=tot?Math.round(w/tot*100):0;const col=pct>=60?'#3fb950':pct>=45?'#F7931A':'#f85149';return`<div class="cat-row"><span class="cat-icon">${cfg.icon}</span><span class="cat-label">${cfg.label}</span><div class="cat-bar-wrap"><div class="cat-bar" style="width:${pct}%;background:${cfg.color}"></div></div><span class="cat-winrate" style="color:${col}">${pct}%</span><span class="cat-stats">${w}W ${l}L</span></div>`;}).join('');if(rows)el.innerHTML=`<h2>Performance by Category</h2>${rows}`;}catch(e){}}
 loadStats();loadTrades();loadCategoryBreakdown();
 </script>
 </body>

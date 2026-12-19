@@ -98,14 +98,8 @@ export default async function handler(req, res) {
     // Leaderboard lookup for P&L / volume / rank (v2)
     let leaderboardEntry = null;
     try {
-      const lr = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=200');
-      if (lr.ok) {
-        const lb = await lr.json();
-        const list = Array.isArray(lb) ? lb : (lb.data || []);
-        leaderboardEntry = list.find(
-          t => (t.user_id || '').toLowerCase() === address
-        ) || null;
-      }
+      const lr = await fetch(`https://data-api.polymarket.com/v2/leaderboard?user=${encodeURIComponent(address)}&time_period=all`);
+      if (lr.ok) leaderboardEntry = (await lr.json()).data || null;
     } catch (_) {}
 
     const displayName = knownNames[address]
@@ -115,7 +109,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       address,
       name:        displayName,
-      rank:        leaderboardEntry?.rank || null,
+      rank:        leaderboardEntry?.rank_pnl || null,
       pnl:         leaderboardEntry ? Math.round(parseFloat(leaderboardEntry.pnl || 0)) : null,
       volume:      leaderboardEntry ? Math.round(parseFloat(leaderboardEntry.volume || 0)) : null,
       openCount:   open.length,

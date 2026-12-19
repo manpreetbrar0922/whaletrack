@@ -191,6 +191,14 @@
     .logo span { color: var(--text); }
     .nav-right { display: flex; align-items: center; gap: 16px; }
     .last-updated { font-size: 12px; color: var(--text2); }
+    @media (max-width: 1600px) {
+      nav { padding: 6px 12px; gap: 10px; height: auto; min-height: 60px; }
+      .logo { flex-shrink: 0; }
+      .nav-right { flex-wrap: wrap; justify-content: flex-end; gap: 6px; min-width: 0; }
+      .nav-right > * { white-space: nowrap; }
+      .nav-right a, .nav-right button { padding: 6px 8px !important; font-size: 12px !important; }
+      .last-updated { display: none; }
+    }
 
     /* Theme toggle */
     .theme-toggle {
@@ -2248,13 +2256,8 @@ function renderWhales(whales) {
   }
 
   grid.innerHTML = whales.map(w => {
-    // Use truePnl (leaderboard P&L + pending redeems) when available, fall back to pnl
-    const displayPnl = w.truePnl !== null && w.truePnl !== undefined ? w.truePnl : w.pnl;
-    const hasPnl     = displayPnl !== null && displayPnl !== undefined;
-    const pnlClass   = hasPnl ? (displayPnl >= 0 ? 'positive' : 'negative') : '';
-    const pnlSign    = hasPnl ? (displayPnl >= 0 ? '+' : '') : '';
-    const pnlDisplay = hasPnl ? pnlSign + '$' + Math.abs(displayPnl).toLocaleString() : '—';
-    const hasRedeems = (w.pendingRedeems || 0) > 0;
+    const money = v => v === null || v === undefined ? '—' : (v >= 0 ? '+$' : '-$') + Math.abs(v).toLocaleString();
+    const tone  = v => v === null || v === undefined ? '' : v >= 0 ? 'positive' : 'negative';
     const safeName = w.name.replace(/'/g, "\\'");
 
     // Win rate badge colour
@@ -2266,7 +2269,9 @@ function renderWhales(whales) {
     // Reliability score: letter grade A+/A/B/C/D based on win rate + trade count
     const trades = w.trades !== '—' ? (w.trades || 0) : 0;
     let reliGrade, reliColor, reliBg, reliDesc;
-    if (wr === '—' || trades < 5) {
+    if (wr === '—' && trades >= 100) {
+      reliGrade = '—'; reliColor = 'var(--text2)'; reliBg = 'var(--bg3)'; reliDesc = 'Too many bets to score';
+    } else if (wr === '—' || trades < 5) {
       reliGrade = trades > 0 ? 'NEW' : '—'; reliColor = 'var(--text2)'; reliBg = 'var(--bg3)'; reliDesc = trades > 0 ? 'Too few trades to score' : 'Loading...';
     } else if (wr >= 70 && trades >= 20) {
       reliGrade = 'A+'; reliColor = '#00ff88'; reliBg = 'rgba(0,255,136,0.15)'; reliDesc = 'Elite — highly reliable';
@@ -2287,11 +2292,15 @@ function renderWhales(whales) {
             ${whaleProfileUrl(w.name) ? `<a href="${whaleProfileUrl(w.name)}" class="whale-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none" onclick="event.stopPropagation()" title="View ${w.name}'s profile">${w.name} 👤</a>` : `<span class="whale-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${w.name}</span>`}
             <span title="${reliDesc}" style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:8px;background:${reliBg};color:${reliColor};white-space:nowrap;flex-shrink:0;letter-spacing:0.5px">${reliGrade}</span>
           </div>
-          <span class="whale-pnl ${pnlClass}">${pnlDisplay}</span>
+          <span class="whale-pnl ${tone(w.pnlAll)}" title="All-time profit">${money(w.pnlAll)}</span>
         </div>
         <div class="whale-stat-row">
-          <span class="whale-stat-label">True P&amp;L ${hasRedeems ? '<span style="font-size:9px;padding:1px 5px;border-radius:6px;background:rgba(63,185,80,0.18);color:var(--green);font-weight:700;vertical-align:middle">✓ redeems</span>' : ''}</span>
-          <span class="whale-stat-val ${pnlClass}">${pnlDisplay}</span>
+          <span class="whale-stat-label">P&amp;L today</span>
+          <span class="whale-stat-val ${tone(w.pnl)}">${money(w.pnl)}</span>
+        </div>
+        <div class="whale-stat-row">
+          <span class="whale-stat-label">P&amp;L all-time</span>
+          <span class="whale-stat-val ${tone(w.pnlAll)}">${money(w.pnlAll)}</span>
         </div>
         <div class="whale-stat-row">
           <span class="whale-stat-label">Reliability</span>
@@ -2301,10 +2310,11 @@ function renderWhales(whales) {
           <span class="whale-stat-label">Win Rate</span>
           <span class="whale-stat-val" style="color:${wrColor};font-weight:700">${wr !== '—' ? wr + '%' : '—'}</span>
         </div>
+        ${w.realizedPct ? `
         <div class="whale-stat-row">
           <span class="whale-stat-label">Realized %</span>
           <span class="whale-stat-val" style="color:${w.realizedPct !== null && w.realizedPct !== undefined ? (w.realizedPct >= 70 ? 'var(--green)' : w.realizedPct >= 40 ? '#f0c040' : 'var(--red)') : 'var(--text2)'};font-weight:700" title="% of current holdings from already-won (resolved) positions vs still-open bets">${w.realizedPct !== null && w.realizedPct !== undefined ? w.realizedPct + '% locked in' : '—'}</span>
-        </div>
+        </div>` : ''}
         <div class="whale-stat-row">
           <span class="whale-stat-label">Total Trades</span>
           <span class="whale-stat-val">${w.trades !== '—' ? w.trades + '+' : '—'}</span>
@@ -2314,7 +2324,7 @@ function renderWhales(whales) {
           <span class="whale-stat-val">${w.volume ? '$' + (w.volume/1000000).toFixed(1) + 'M' : '—'}</span>
         </div>
         <div class="whale-stat-row">
-          <span class="whale-stat-label">Leaderboard Rank</span>
+          <span class="whale-stat-label">Rank today</span>
           <span class="whale-stat-val">${w.rank ? '#' + w.rank : '—'}</span>
         </div>
         <div class="whale-address">📍 ${w.address}</div>
@@ -2527,7 +2537,10 @@ function showWhaleAlertBanner(trade) {
   const side = trade.side === 'BUY' ? 'bet' : 'sold';
   const outcome = trade.outcome || '';
   const title = trade.title ? trade.title.replace(/Will /i, '').replace(/\?$/, '') : 'a market';
-  const text = `🐋 ${trade.whale} just ${side} ${usd} ${outcome} on "${title}"`;
+  // Consensus alerts are positions already held, so don't call them "just" placed
+  const text = /whales$/.test(trade.whale)
+    ? `🐋 ${trade.whale} have ${usd} on ${outcome}: "${title}"`
+    : `🐋 ${trade.whale} just ${side} ${usd} ${outcome} on "${title}"`;
 
   document.getElementById('whaleAlertText').textContent = text;
   const link = document.getElementById('whaleAlertLink');
@@ -2541,6 +2554,7 @@ function showWhaleAlertBanner(trade) {
 
   const banner = document.getElementById('whaleAlertBanner');
   banner.style.display = 'flex';
+  banner.style.top = document.querySelector('nav').offsetHeight + 'px'; // the menu can be two rows
   banner.style.animation = 'none';
   banner.offsetHeight; // reflow
   banner.style.animation = 'slideDown 0.4s ease';
@@ -2636,10 +2650,11 @@ function renderPositions(positions, whale, wrColor, pnlClass, pnlSign) {
         <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Win Rate</div>
         <div style="font-size:22px;font-weight:800;color:${wrColor}">${wr !== undefined && wr !== '—' ? wr + '%' : '—'}</div>
       </div>
+      ${[['P&amp;L today', whale.pnl], ['P&amp;L all-time', whale.pnlAll]].map(([label, v]) => `
       <div style="text-align:center">
-        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">True P&amp;L ${(whale.pendingRedeems || 0) > 0 ? '<span style="font-size:9px;padding:1px 5px;border-radius:6px;background:rgba(63,185,80,0.18);color:var(--green);font-weight:700">✓ redeems</span>' : ''}</div>
-        <div style="font-size:22px;font-weight:800" class="${pnlClass}">${whale.truePnl !== null && whale.truePnl !== undefined ? pnlSign + '$' + Math.abs(whale.truePnl).toLocaleString() : whale.pnl !== null && whale.pnl !== undefined ? pnlSign + '$' + Math.abs(whale.pnl).toLocaleString() : '—'}</div>
-      </div>
+        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">${label}</div>
+        <div style="font-size:22px;font-weight:800" class="${v === null || v === undefined ? '' : v >= 0 ? 'positive' : 'negative'}">${v === null || v === undefined ? '—' : (v >= 0 ? '+$' : '-$') + Math.abs(v).toLocaleString()}</div>
+      </div>`).join('')}
       <div style="text-align:center">
         <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Total Trades</div>
         <div style="font-size:22px;font-weight:800;color:var(--text)">${whale.trades !== undefined && whale.trades !== '—' ? whale.trades + '+' : '—'}</div>
@@ -2649,7 +2664,7 @@ function renderPositions(positions, whale, wrColor, pnlClass, pnlSign) {
         <div style="font-size:22px;font-weight:800;color:var(--accent)">${whale.volume ? '$' + (whale.volume/1000000).toFixed(1) + 'M' : '—'}</div>
       </div>
       <div style="text-align:center">
-        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Leaderboard</div>
+        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Rank today</div>
         <div style="font-size:22px;font-weight:800;color:var(--text)">${whale.rank && whale.rank !== '—' ? '#' + whale.rank : '—'}</div>
       </div>
     </div>
@@ -2685,7 +2700,7 @@ function renderPositions(positions, whale, wrColor, pnlClass, pnlSign) {
           const cost     = parseFloat(p.entry_cost_usdc || p.total_cost_usdc || p.initValue || 0);
           const pnl      = size > 0 && cost > 0 ? size - cost : parseFloat(p.unrealizedPnl || 0);
           const pnlColor = pnl > 0 ? 'var(--green)' : pnl < 0 ? 'var(--red)' : 'var(--text2)';
-          const pnlSign  = pnl >= 0 ? '+' : '';
+          const pnlSign  = pnl >= 0 ? '+' : '-';
           const outcome  = p.outcome || p.side || '—';
           const outcomeColor = outcome === 'Yes' ? 'var(--green)' : outcome === 'No' ? 'var(--red)' : 'var(--text2)';
           const title    = p.title || p.market || p.question || 'Unknown Market';
@@ -2693,7 +2708,9 @@ function renderPositions(positions, whale, wrColor, pnlClass, pnlSign) {
 
           // Only show Copy Bet for genuinely open positions (redeemable=false, has value)
           // redeemable=true = already cashed out → dead link. Show status badge instead.
-          const isOpen = p.redeemable === false && size > 0.5;
+          // A price at 0¢ or 100¢ means the result is already in, so there's nothing to copy
+          const isOpen = p.redeemable === false && size > 0.5 && curPrice > 0.02 && curPrice < 0.98;
+          const isDecided = p.redeemable === false && !isOpen;
           const isWon  = p.redeemable === true && size > 0;
           const safeTitle = title.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
           const actionCell = isOpen
@@ -2703,6 +2720,8 @@ function renderPositions(positions, whale, wrColor, pnlClass, pnlSign) {
                 data-price="${curPrice || avgPrice}"
                 data-title="${safeTitle}"
                 onclick="openTradeModal(this.dataset)">Copy Bet →</button>`
+            : isDecided
+            ? `<span style="font-size:11px;font-weight:700;color:var(--text2);white-space:nowrap;">Result in</span>`
             : isWon
             ? `<span style="font-size:11px;font-weight:700;color:var(--green);padding:3px 8px;border:1px solid rgba(63,185,80,0.3);border-radius:5px;white-space:nowrap;">✅ Cashed</span>`
             : `<span style="font-size:11px;font-weight:700;color:var(--red);padding:3px 8px;border:1px solid rgba(248,81,73,0.3);border-radius:5px;white-space:nowrap;">📉 Lost</span>`;

@@ -237,7 +237,7 @@ function renderProfile(d) {
       <div class="profile-addr">${d.address}</div>
       <div style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap">
         <a class="profile-link" href="https://polymarket.com/profile/${d.address}" target="_blank" rel="noopener">View on Polymarket ↗</a>
-        ${d.rank ? `<span style="font-size:12px;color:#8b949e">Leaderboard Rank: <strong style="color:#e3b341">#${d.rank}</strong></span>` : ''}
+        ${d.rank ? `<span style="font-size:12px;color:#8b949e">All-time Rank: <strong style="color:#e3b341">#${d.rank}</strong></span>` : ''}
       </div>
     </div>
   `;
@@ -255,7 +255,7 @@ function renderProfile(d) {
     </div>
     <div class="stat-box">
       <div class="stat-val ${d.pnl >= 0 ? 'green' : ''}" style="${d.pnl < 0 ? 'color:#f85149' : ''}">${d.pnl !== null ? fmtUSD(d.pnl, true) : '—'}</div>
-      <div class="stat-lbl">Total P&amp;L</div>
+      <div class="stat-lbl">All-time P&amp;L</div>
     </div>
     <div class="stat-box">
       <div class="stat-val">${d.volume ? fmtUSD(d.volume) : '—'}</div>

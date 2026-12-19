@@ -170,7 +170,7 @@
 
   <div class="page-hero">
     <h1>Polymarket Leaderboard 2026</h1>
-    <p>Real-time rankings of the top Polymarket traders by profit, volume, and win rate. Updated live from on-chain data.</p>
+    <p>All-time rankings of the top Polymarket traders by profit, volume, and win rate. Updated live from on-chain data.</p>
   </div>
 
   <div class="quick-answer"><strong>Quick Answer:</strong> The Polymarket leaderboard ranks the most profitable prediction market traders. As of 2026, the top wallets include somalianKing, DEEDDIT, CandleHammerDrums, bettguy, and coldsway — tracked live on WhaleTrack.</div>
@@ -351,7 +351,7 @@ async function refreshData() {
     body.innerHTML = '<div class="lb-skeleton"></div><div class="lb-skeleton"></div><div class="lb-skeleton"></div><div class="lb-skeleton"></div><div class="lb-skeleton"></div>';
   }
   try {
-    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50');
+    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50&time_period=all');
     const json = await r.json();
     const data = json.data || json;
     if (!Array.isArray(data) || !data.length) throw new Error('empty');

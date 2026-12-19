@@ -239,11 +239,23 @@ let allMarkets   = [];
 let activeFilter = 'all';
 let activeSort   = 'volume';
 
+// Polymarket retired its v1 data API; this returns v2 rows with the field names used below
+async function polyActivity(address, limit) {
+  const r = await fetch(`https://data-api.polymarket.com/v2/activity?user=${address}&limit=${limit}`);
+  if (!r.ok) throw new Error('API error ' + r.status);
+  return ((await r.json()).data || []).map(t => ({
+    ...t,
+    usdcSize: t.usdc_size,
+    transactionHash: t.transaction_hash,
+    title: String(t.title || '').replace(/[<>"'`\\]/g, ''),
+    outcome: String(t.outcome || '').replace(/[<>"'`\\]/g, ''),
+  }));
+}
+
 // ── FETCH ────────────────────────────────────────────────────────────────────
 async function fetchWhale(address, name) {
   try {
-    const res  = await fetch(`https://data-api.polymarket.com/activity?user=${address}&limit=50`);
-    const data = await res.json();
+    const data = await polyActivity(address, 50);
     const cut  = Date.now() / 1000 - HOURS * 3600;
     return data
       .filter(t => t.side === 'BUY' && t.usdcSize >= MIN_BET && t.timestamp >= cut && t.title)

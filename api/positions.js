@@ -18,8 +18,10 @@ export default async function handler(req, res) {
       res.status(200).json([]);
       return;
     }
-    const raw = await r.json();
-    if (!Array.isArray(raw)) { res.status(200).json([]); return; }
+    const body = await r.json();
+    const clean = v => typeof v === 'string' ? v.replace(/[<>"'`\\]/g, '') : v;
+    const raw = (Array.isArray(body) ? body : (body.data || []))
+      .map(p => ({ ...p, title: clean(p.title), outcome: clean(p.outcome), event_slug: clean(p.event_slug), slug: clean(p.slug) }));
 
     // Only return positions that are still open (redeemable=false).
     // redeemable=true = already cashed out → shows as $0 rows, useless to user.
