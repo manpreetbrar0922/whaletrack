@@ -8,6 +8,7 @@
     { "source": "/calculator.html", "destination": "/calculator", "permanent": true },
     { "source": "/champions-league.html", "destination": "/champions-league", "permanent": true },
     { "source": "/crypto.html", "destination": "/crypto", "permanent": true },
+    { "source": "/how-to-start.html", "destination": "/how-to-start", "permanent": true },
     { "source": "/hot-bets.html", "destination": "/hot-bets", "permanent": true },
     { "source": "/market-movers.html", "destination": "/market-movers", "permanent": true },
     { "source": "/markets.html", "destination": "/markets", "permanent": true },
@@ -31,6 +32,7 @@
     { "source": "/whale-somalianking.html", "destination": "/whale/somalianking", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/how-to-start",             "destination": "/how-to-start.html"           },
     { "source": "/calculator",               "destination": "/calculator.html"             },
     { "source": "/go",                       "destination": "/go.html"                       },
     { "source": "/polymarket-whale-tracker", "destination": "/polymarket-whale-tracker.html" },

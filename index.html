@@ -199,6 +199,12 @@
       .nav-right a, .nav-right button { padding: 6px 8px !important; font-size: 12px !important; }
       .last-updated { display: none; }
     }
+    @media (max-width: 768px) {
+      nav { flex-wrap: wrap; row-gap: 4px; }
+      .nav-right { width: 100%; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 4px; }
+      .nav-right > * { flex-shrink: 0; }
+      #whaleAlertBanner { top: 82px !important; }
+    }
 
     /* Theme toggle */
     .theme-toggle {
@@ -960,6 +966,7 @@
   <div class="logo">🐋 Whale<span>Track</span></div>
   <div class="nav-right">
     <span class="last-updated"><span class="live-dot"></span><span id="lastUpdated">Loading...</span></span>
+    <a href="/how-to-start" style="font-size:13px;font-weight:700;color:#3fb950;text-decoration:none;padding:7px 14px;border:1px solid rgba(63,185,80,0.35);border-radius:8px;white-space:nowrap">Start here</a>
     <a href="/markets" style="font-size:13px;font-weight:700;color:#58a6ff;text-decoration:none;padding:7px 14px;border:1px solid rgba(88,166,255,0.35);border-radius:8px;white-space:nowrap;transition:background 0.2s" onmouseover="this.style.background='rgba(88,166,255,0.1)'" onmouseout="this.style.background='transparent'">📊 Markets</a>
     <a href="/hot-bets" style="font-size:13px;font-weight:700;color:#ff7043;text-decoration:none;padding:7px 14px;border:1px solid rgba(255,112,67,0.35);border-radius:8px;white-space:nowrap;transition:background 0.2s" onmouseover="this.style.background='rgba(255,112,67,0.1)'" onmouseout="this.style.background='transparent'">🔥 Hot Bets</a>
     <a href="/market-movers" style="font-size:13px;font-weight:700;color:#3fb950;text-decoration:none;padding:7px 14px;border:1px solid rgba(63,185,80,0.35);border-radius:8px;white-space:nowrap;transition:background 0.2s" onmouseover="this.style.background='rgba(63,185,80,0.1)'" onmouseout="this.style.background='transparent'">📊 Market Movers</a>
@@ -970,18 +977,16 @@
     <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">☀️ Light</button>
     <button class="alert-btn" onclick="toggleAlerts()" id="alertBtn">🔔 Alerts Off</button>
     <button class="refresh-btn" onclick="loadAll()" id="refreshBtn">↻ Refresh</button>
-    <button class="wt-connect-btn" id="wtConnectBtn" onclick="openConnectModal()" title="Connect your Polymarket wallet to copy whale bets">🔌 Connect</button>
-    <a href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener" class="nav-trade-btn" data-affiliate>Trade →</a>
-    <a href="https://www.foregate.com/en/event/88880004?market=cycle&refCode=HCNO2vT" target="_blank" rel="noopener sponsored" class="nav-trade-btn" style="background:rgba(0,210,140,0.12);color:#00d28c;border:1px solid rgba(0,210,140,0.3);" data-affiliate="foregate" title="ForeGate — prediction market trading">ForeGate →</a>
+    <button class="wt-connect-btn" id="wtConnectBtn" style="display:none" onclick="openConnectModal()" title="Connect your Polymarket wallet to copy whale bets">🔌 Connect</button>
+    <a href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener" class="nav-trade-btn" data-affiliate>Trade on Polymarket →</a>
   </div>
 </nav>
 
 <!-- NEW USER BANNER -->
 <div id="newUserBanner" style="background:linear-gradient(90deg,rgba(88,166,255,0.12),rgba(63,185,80,0.08));border-bottom:1px solid rgba(88,166,255,0.2);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-  <span style="font-size:13px;color:#8b949e;">👋 <strong style="color:#e6edf3;">New to prediction markets?</strong> Copy your first whale bet in 2 minutes — free on Polymarket or on ForeGate.</span>
+  <span style="font-size:13px;color:#8b949e;">👋 <strong style="color:#e6edf3;">New to prediction markets?</strong> Copy your first whale bet in 2 minutes on Polymarket. <a href="/how-to-start" style="color:#58a6ff;font-weight:700;">How to start →</a></span>
   <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-    <a href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener" style="background:#58a6ff;color:#fff;font-size:12px;font-weight:700;padding:7px 16px;border-radius:8px;text-decoration:none;white-space:nowrap;" data-affiliate>Polymarket Free →</a>
-    <a href="https://www.foregate.com/en/event/88880004?market=cycle&refCode=HCNO2vT" target="_blank" rel="noopener sponsored" style="background:#00d28c;color:#0d1117;font-size:12px;font-weight:700;padding:7px 16px;border-radius:8px;text-decoration:none;white-space:nowrap;" data-affiliate="foregate">⚡ ForeGate →</a>
+    <a href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener" style="background:#58a6ff;color:#fff;font-size:12px;font-weight:700;padding:7px 16px;border-radius:8px;text-decoration:none;white-space:nowrap;" data-affiliate>Open Polymarket →</a>
     <button onclick="document.getElementById('newUserBanner').style.display='none';localStorage.setItem('wt_nb','1')" style="background:none;border:none;color:#8b949e;font-size:18px;cursor:pointer;line-height:1;padding:0 4px;">×</button>
   </div>
 </div>
@@ -1171,7 +1176,6 @@
         <div style="padding-top:14px;border-top:1px solid #21262d;text-align:center;font-size:12px;color:#484f58">
           Need MetaMask? <a href="https://metamask.io" target="_blank" rel="noopener" style="color:#58a6ff;text-decoration:none">Download here →</a>
           &nbsp;·&nbsp; No Polymarket account? <a href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener" style="color:#58a6ff;text-decoration:none" data-affiliate>Sign up free →</a>
-          &nbsp;·&nbsp; Also trade on <a href="https://www.foregate.com/en/event/88880004?market=cycle&refCode=HCNO2vT" target="_blank" rel="noopener sponsored" style="color:#00d28c;text-decoration:none" data-affiliate="foregate">ForeGate →</a>
           <div style="margin-top:10px;padding-top:10px;border-top:1px solid #21262d">
             <a id="wtDirectPolyLink" href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener" style="color:#8b949e;text-decoration:none;font-size:11px" data-affiliate>
               Skip — place bet directly on Polymarket →
@@ -1642,11 +1646,6 @@
          onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
         🎯 Polymarket →
       </a>
-      <a href="https://www.foregate.com/en/event/88880004?market=cycle&refCode=HCNO2vT" target="_blank" rel="noopener sponsored" data-affiliate="foregate"
-         style="display:inline-block;background:rgba(0,210,140,0.12);border:1px solid rgba(0,210,140,0.3);color:#00d28c;font-size:13px;font-weight:700;padding:9px 20px;border-radius:8px;text-decoration:none;transition:opacity 0.2s;"
-         onmouseover="this.style.opacity='0.75'" onmouseout="this.style.opacity='1'">
-        ⚡ ForeGate →
-      </a>
     </div>
     <p style="margin-top:14px;font-size:11px;color:var(--text2);">* Affiliate links — we earn a small commission at no extra cost to you. This helps keep WhaleTrack free.</p>
   </div>
@@ -1657,7 +1656,7 @@
   <span style="font-size:12px;color:var(--text2);">Copy whale bets on Polymarket</span>
   <a href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener" data-affiliate
      style="background:var(--green);color:#fff;font-size:12px;font-weight:700;padding:8px 16px;border-radius:8px;text-decoration:none;white-space:nowrap;flex-shrink:0;">
-    Trade Free →
+    Trade on Polymarket →
   </a>
 </div>
 <script>
@@ -1747,6 +1746,12 @@
 
 // ===== AFFILIATE LINK — swap this URL when Polymarket approves =====
 const AFFILIATE_URL = 'https://polymarket.com?via=manpreet-singh-brar';
+// The market's own page, or the front page if we only have an id
+function polymarketUrl(slug) {
+  return slug && !slug.startsWith('0x')
+    ? `https://polymarket.com/event/${encodeURIComponent(slug)}?via=manpreet-singh-brar`
+    : AFFILIATE_URL;
+}
 
 function marketUrl(slug) {
   const base = slug ? `https://polymarket.com/event/${slug}?via=manpreet-singh-brar` : 'https://polymarket.com?via=manpreet-singh-brar';
@@ -1996,7 +2001,6 @@ function renderLiveFeed(activity) {
             data-title="${(t.title||'').replace(/"/g,'&quot;')}"
             onclick="openTradeModal(this.dataset)">🎯 Copy This Bet →</button>
           <a href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener" style="font-size:10px;color:#3fb950;text-decoration:none;text-align:center;display:block;margin-top:5px;font-weight:600;" data-affiliate>✨ Trade on Polymarket →</a>
-          <a href="https://www.foregate.com/en/event/88880004?market=cycle&refCode=HCNO2vT" target="_blank" rel="noopener sponsored" style="font-size:10px;color:#00d28c;text-decoration:none;text-align:center;display:block;margin-top:2px;font-weight:400;" data-affiliate="foregate">or trade on ForeGate →</a>
         </div>
       </div>
     `;
@@ -2236,7 +2240,6 @@ function renderActivity(items) {
             data-title="${(t.title || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}"
             onclick="openTradeModal(this.dataset)">Copy Bet →</button>
           <a href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener" style="font-size:10px;color:#484f58;text-decoration:none;text-align:right;display:block;" data-affiliate>Trade on Polymarket →</a>
-          <a href="https://www.foregate.com/en/event/88880004?market=cycle&refCode=HCNO2vT" target="_blank" rel="noopener sponsored" style="font-size:10px;color:#00d28c;text-decoration:none;text-align:right;display:block;margin-top:2px;font-weight:400;" data-affiliate="foregate">or trade on ForeGate →</a>
         </div>
       </div>
     `;
@@ -2743,7 +2746,6 @@ function renderPositions(positions, whale, wrColor, pnlClass, pnlSign) {
     <div class="modal-footer">
       <span class="modal-footer-note">See something you like? Copy this whale's bet.</span>
       <a href="${AFFILIATE_URL}" target="_blank" rel="noopener" class="trade-btn" data-affiliate>Trade on Polymarket →</a>
-      <a href="https://www.foregate.com/en/event/88880004?market=cycle&refCode=HCNO2vT" target="_blank" rel="noopener sponsored" style="font-size:11px;color:#00d28c;text-decoration:none;font-weight:400;" data-affiliate="foregate">or trade on ForeGate →</a>
     </div>
   `;
 }
@@ -3087,66 +3089,11 @@ setInterval(refreshActivity, 60 * 1000);
   };
 
   // ── Trade Modal ────────────────────────────────────────────────────────────
+  // In-app trading is off: every Copy Bet opens that market on Polymarket, with our referral code
   window.openTradeModal = function(dataset) {
-    // If not connected → save pending trade + show connect modal
-    if (!wt.address) {
-      wt.pending = dataset;
-      openConnectModal();
-      return;
-    }
-
-    wt.slug    = dataset.slug    || '';
-    wt.outcome = dataset.outcome || 'Yes';
-    wt.price   = parseFloat(dataset.price) || 0;
-    wt.title   = dataset.title   || 'Unknown Market';
-
-    // Populate
-    document.getElementById('wtTradeTitle').textContent = wt.title;
-    document.getElementById('wtTradePriceLabel').textContent =
-      wt.price > 0 ? (wt.price * 100).toFixed(1) + '¢' : '—';
-
-    // If price is unknown, try fetching it from Polymarket
-    if (wt.price <= 0 && wt.slug) {
-      fetch(`https://gamma-api.polymarket.com/events?slug=${encodeURIComponent(wt.slug)}&limit=1`)
-        .then(r => r.ok ? r.json() : [])
-        .then(data => {
-          const ev = Array.isArray(data) ? data[0] : data;
-          const markets = ev && (ev.markets || []);
-          let price = 0;
-          for (const m of markets) {
-            const tokens = m.clobTokenIds ? JSON.parse(m.clobTokenIds) : [];
-            if (wt.outcome === 'No' && tokens.length > 1) {
-              price = parseFloat(m.outcomePrices ? JSON.parse(m.outcomePrices)[1] : 0);
-            } else {
-              price = parseFloat(m.outcomePrices ? JSON.parse(m.outcomePrices)[0] : 0);
-            }
-            if (price > 0) break;
-          }
-          if (price > 0) {
-            wt.price = price;
-            document.getElementById('wtTradePriceLabel').textContent = (price * 100).toFixed(1) + '¢';
-            updatePayout();
-          }
-        })
-        .catch(() => {});
-    }
-    const pmLink = document.getElementById('wtPolymarketLink');
-    if (pmLink) pmLink.href = wt.slug
-      ? `https://polymarket.com/event/${wt.slug}?via=manpreet-singh-brar`
-      : 'https://polymarket.com?via=manpreet-singh-brar';
-
-    // Preset amount reset
-    document.getElementById('wtTradeAmt').value = '10';
-    clearPresets();
-    selectOutcome(wt.outcome);
-    updatePayout();
-    wtShowForm();
-
-    document.getElementById('wtTradeModal').classList.add('open');
-    if (typeof gtag !== 'undefined') {
-      gtag('event', 'trade_modal_open', { slug: wt.slug });
-      gtag('event', 'copy_bet_click', { slug: wt.slug, outcome: wt.outcome, market: wt.title });
-    }
+    const slug = dataset.slug || '';
+    if (typeof gtag !== 'undefined') gtag('event', 'copy_bet_click', { page: 'home', market: slug });
+    window.open(polymarketUrl(slug), '_blank', 'noopener');
   };
 
   window.closeTradeModal = function() {
@@ -3370,21 +3317,10 @@ setInterval(refreshActivity, 60 * 1000);
   // ── Boot ───────────────────────────────────────────────────────────────────
   init();
 
-  // ── Deep-link: open trade modal from sub-pages (?trade=slug&outcome=Yes&title=...) ──
+  // ── Old "Copy Bet" links (?trade=slug) go straight to the market ──
   (function checkTradeParam() {
-    const p = new URLSearchParams(window.location.search);
-    const slug    = p.get('trade');
-    const outcome = p.get('outcome') || 'Yes';
-    const title   = p.get('title')   || slug || 'Unknown Market';
-    if (!slug) return;
-
-    // Clean URL so refreshing doesn't reopen the modal
-    history.replaceState({}, '', window.location.pathname);
-
-    // Wait for init() to finish rendering, then open the modal
-    setTimeout(() => {
-      openTradeModal({ slug, outcome, title, price: '0' });
-    }, 400);
+    const slug = new URLSearchParams(window.location.search).get('trade');
+    if (slug) window.location.replace(polymarketUrl(slug));
   })();
 
 })();

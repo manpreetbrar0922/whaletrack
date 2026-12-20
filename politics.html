@@ -296,10 +296,12 @@ function marketUrl(slug) {
 }
 
 // Open in-app trade modal on the main page (where the modal + wallet live)
-function copyBet(slug, outcome, title) {
-  if (!slug) { window.open(AFFILIATE, '_blank'); return; }
-  const params = new URLSearchParams({ trade: slug, outcome: outcome || 'Yes', title: title || '' });
-  window.location.href = '/?' + params.toString();
+function copyBet(slug) {
+  if (typeof gtag !== 'undefined') gtag('event', 'copy_bet_click', { page: 'politics', market: slug });
+  const url = slug && !slug.startsWith('0x')
+    ? `https://polymarket.com/event/${encodeURIComponent(slug)}?via=manpreet-singh-brar`
+    : 'https://polymarket.com?via=manpreet-singh-brar';
+  window.open(url, '_blank', 'noopener');
 }
 function fmtUSD(n) {
   n = parseFloat(n);

@@ -1,4 +1,5 @@
 import { polyFetch } from './_poly.js';
+import { netSides } from './_net.js';
 // Vercel serverless function — finds markets where top whales are on opposite sides
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -50,25 +51,25 @@ export default async function handler(req, res) {
   const allResults = await Promise.all(whales.map(async whale => {
     try {
       const r = await polyFetch(
-        `https://data-api.polymarket.com/v2/positions?user=${whale.address}&limit=50&sortBy=current_value&sortDirection=DESC`
+        `https://data-api.polymarket.com/v2/positions?user=${whale.address}&limit=200&sortBy=current_value&sortDirection=DESC`
       );
       if (!r.ok) return [];
       const body = await r.json();
       const positions = Array.isArray(body) ? body : (body.data || []);
       if (!positions.length) return [];
 
-      return positions
+      return netSides(positions
         .filter(p => p.redeemable === false && parseFloat(p.current_value || 0) > 100)
-        .slice(0, 15)
         .map(p => ({
           whaleName: whale.name,
+          shares: parseFloat(p.current_size || 0),
           whaleAddr: whale.address,
           title: p.title || p.market || p.question || 'Unknown',
           outcome: p.outcome || p.side || '?',
           value: Math.round(parseFloat(p.current_value || 0)),
           slug: p.event_slug || p.eventSlug || p.slug || p.condition_id || p.conditionId || null,
           conditionId: p.condition_id || p.conditionId || null,
-        }));
+        }))).slice(0, 15);
     } catch (e) { return []; }
   }));
 

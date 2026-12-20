@@ -236,7 +236,7 @@ function renderProfile(d) {
       <div class="profile-name">${escHtml(displayName)}</div>
       <div class="profile-addr">${d.address}</div>
       <div style="margin-top:6px;display:flex;gap:12px;flex-wrap:wrap">
-        <a class="profile-link" href="https://polymarket.com/profile/${d.address}" target="_blank" rel="noopener">View on Polymarket ↗</a>
+        <a class="profile-link" href="https://polymarket.com/profile/${d.address}?via=manpreet-singh-brar" target="_blank" rel="noopener">View on Polymarket ↗</a>
         ${d.rank ? `<span style="font-size:12px;color:#8b949e">All-time Rank: <strong style="color:#e3b341">#${d.rank}</strong></span>` : ''}
       </div>
     </div>
@@ -293,7 +293,7 @@ function renderEventCard(ev, i) {
     ? `<span class="event-pnl ${ev.pnl > 0 ? 'pnl-pos' : 'pnl-neg'}">${fmtUSD(ev.pnl, true)}</span>`
     : '';
   const pmLink = ev.eventSlug && !/^0x/i.test(ev.eventSlug)
-    ? `<a class="event-pm-link" href="https://polymarket.com/event/${ev.eventSlug}" target="_blank" rel="noopener">View event on Polymarket →</a>`
+    ? `<a class="event-pm-link" href="https://polymarket.com/event/${ev.eventSlug}?via=manpreet-singh-brar" target="_blank" rel="noopener">View event on Polymarket →</a>`
     : '';
 
   const hedgeInsight = ev.exposure === 'hedge'

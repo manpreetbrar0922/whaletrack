@@ -1,4 +1,5 @@
 import { sideOf, isUndecided } from './_sides.js';
+import { netSides } from './_net.js';
 import { polySession } from './_poly.js';
 // Vercel serverless function — whale positions grouped by World Cup market
 export default async function handler(req, res) {
@@ -64,7 +65,7 @@ export default async function handler(req, res) {
       const positions = Array.isArray(body) ? body : (body.data || []);
       if (!positions.length) return [];
 
-      return positions
+      return netSides(positions
         .filter(p => {
           const title = (p.title || p.market || p.question || '').toLowerCase();
           return WC_TERMS.some(t => title.includes(t))
@@ -73,13 +74,14 @@ export default async function handler(req, res) {
         })
         .map(p => ({
           whaleName: whale.name,
+          shares: parseFloat(p.current_size || 0),
           whaleAddr: whale.address,
           title: p.title || p.market || p.question || 'Unknown',
           ...sideOf(p),
           value: Math.round(parseFloat(p.current_value || 0)),
           slug: p.event_slug || p.eventSlug || p.slug || p.condition_id || p.conditionId || null,
           conditionId: p.condition_id || p.conditionId || null,
-        }));
+        })));
     } catch (e) { return []; }
   }));
 

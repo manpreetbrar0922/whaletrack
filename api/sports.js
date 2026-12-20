@@ -1,4 +1,5 @@
 import { sideOf, isUndecided } from './_sides.js';
+import { netSides } from './_net.js';
 import { polySession } from './_poly.js';
 // Vercel serverless function — whale positions grouped by sports market
 export default async function handler(req, res) {
@@ -99,15 +100,18 @@ export default async function handler(req, res) {
   const marketMap = {};
   await Promise.all(whales.map(async whale => {
     try {
-      const r = await poly.fetch(`https://data-api.polymarket.com/v2/positions?user=${whale.address}&sizeThreshold=0&limit=100&sortBy=current_value&sortDirection=DESC`);
+      const r = await poly.fetch(`https://data-api.polymarket.com/v2/positions?user=${whale.address}&sizeThreshold=0&limit=200&sortBy=current_value&sortDirection=DESC`);
       if (!r.ok) return;
       const body = await r.json();
-      const positions = Array.isArray(body) ? body : (body.data || []);
+      const raw = Array.isArray(body) ? body : (body.data || []);
+      // one net side per trader per market: a matched pair of shares is not an opinion
+      const positions = netSides(raw.filter(p => p.redeemable !== true).map(p => ({ ...p,
+        conditionId: p.condition_id, shares: parseFloat(p.current_size || 0), value: parseFloat(p.current_value || 0) })));
       for (const p of positions) {
         const title = p.title || p.market || '';
         if (!isSports(title)) continue;
-        const slug = p.condition_id || p.conditionId || p.slug || p.marketSlug || p.slug || '';
-        const key  = slug || title;
+        const slug = p.event_slug || p.slug || '';   // the page to open on Polymarket
+        const key  = p.condition_id || slug || title;
         if (!key) continue;
 
         if (!marketMap[key]) {
@@ -115,7 +119,7 @@ export default async function handler(req, res) {
         }
         // Skip resolved/redeemable positions — market has already settled
         if (p.redeemable === true || !isUndecided(p)) continue;
-        const value   = parseFloat(p.current_value || p.value || 0);
+        const value   = p.value;
         if (value <= 0) continue;
         const { outcome, side, sideA, sideB } = sideOf(p);
         marketMap[key].bets.push({ whale: whale.name, outcome, side, value });
