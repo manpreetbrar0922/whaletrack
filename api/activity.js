@@ -1,8 +1,9 @@
+import { polyFetch } from './_poly.js';
 // Vercel serverless function — fetches recent whale activity (server-side, no CORS)
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
-  res.setHeader('Cache-Control', 's-maxage=15, stale-while-revalidate=30');
+  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=600');
 
   const KNOWN_NAMES = {
     '0x91e8a6edec03e7a81c88621123ebd041cb5ef1ab': 'somalianKing',
@@ -21,7 +22,7 @@ export default async function handler(req, res) {
 
   try {
     // Get top whale addresses from leaderboard
-    const lbRes = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
+    const lbRes = await polyFetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
     const lbJson = lbRes.ok ? await lbRes.json() : {};
     const leaderboard = Array.isArray(lbJson) ? lbJson : (lbJson.data || []);
 
@@ -39,7 +40,7 @@ export default async function handler(req, res) {
     // Fetch recent activity for each whale in parallel
     const results = await Promise.allSettled(
       addresses.map(addr =>
-        fetch(`https://data-api.polymarket.com/v2/activity?user=${addr}&limit=20`)
+        polyFetch(`https://data-api.polymarket.com/v2/activity?user=${addr}&limit=20`)
           .then(r => r.ok ? r.json() : {})
           .then(j => Array.isArray(j) ? j : (j.data || []))
           .catch(() => [])

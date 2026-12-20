@@ -2,74 +2,110 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://whaletrack.app/</loc>
-    <lastmod>2026-07-14</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://whaletrack.app/worldcup</loc>
-    <lastmod>2026-07-14</lastmod>
+    <loc>https://whaletrack.app/sports</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://whaletrack.app/politics</loc>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://whaletrack.app/crypto</loc>
-    <lastmod>2026-07-14</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://whaletrack.app/premium</loc>
-    <lastmod>2026-07-25</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://whaletrack.app/champions-league</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://whaletrack.app/polymarket-whale-tracker</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://whaletrack.app/polymarket-leaderboard</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://whaletrack.app/polymarket-copy-trading</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://whaletrack.app/whale/somalianking</loc>
-    <lastmod>2026-07-26</lastmod>
-    <changefreq>weekly</changefreq>
+    <loc>https://whaletrack.app/market-movers</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>hourly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://whaletrack.app/hot-bets</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://whaletrack.app/markets</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>hourly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://whaletrack.app/calculator</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://whaletrack.app/premium</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://whaletrack.app/whale/somalianking</loc>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://whaletrack.app/whale/deeddit</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://whaletrack.app/whale/bettguy</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://whaletrack.app/whale/candlehammerdrums</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://whaletrack.app/whale/coldsway</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.6</priority>
   </url>
 </urlset>

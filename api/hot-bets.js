@@ -1,8 +1,9 @@
+import { polyFetch } from './_poly.js';
 // Vercel serverless function — biggest whale bets in last 24 hours
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
-  res.setHeader('Cache-Control', 's-maxage=15, stale-while-revalidate=30');
+  res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=600');
 
   const MIN_SIZE_USD = 2000;  // $2K minimum bet to show
   const MAX_AGE_SEC  = 24 * 3600; // last 24 hours
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
   // Build whale list
   let leaderboard = [];
   try {
-    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
+    const r = await polyFetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
     if (r.ok) { const j = await r.json(); leaderboard = Array.isArray(j) ? j : (j.data || []); }
   } catch (e) {}
 
@@ -67,7 +68,7 @@ export default async function handler(req, res) {
   // Fetch recent activity for all whales in parallel
   const results = await Promise.allSettled(
     whales.map(whale =>
-      fetch(`https://data-api.polymarket.com/v2/activity?user=${whale.address}&limit=50`)
+      polyFetch(`https://data-api.polymarket.com/v2/activity?user=${whale.address}&limit=50`)
         .then(r => r.ok ? r.json() : {})
         .then(j => (Array.isArray(j) ? j : (j.data || [])).map(t => ({ ...t, _whale: whale })))
         .catch(() => [])
@@ -111,7 +112,7 @@ export default async function handler(req, res) {
 
   // Global large-bet scanner — catches ANY wallet betting ≥ $5K (not just tracked whales)
   try {
-    const globalTrades = await fetch('https://data-api.polymarket.com/v2/trades?limit=200')
+    const globalTrades = await polyFetch('https://data-api.polymarket.com/v2/trades?limit=200')
       .then(r => r.ok ? r.json() : [])
       .catch(() => []);
 

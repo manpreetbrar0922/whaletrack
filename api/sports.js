@@ -1,9 +1,10 @@
 import { sideOf, isUndecided } from './_sides.js';
+import { polySession } from './_poly.js';
 // Vercel serverless function — whale positions grouped by sports market
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
-  res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
+  const poly = polySession();
 
   const SPORTS_KEYWORDS = [
     'nfl', 'nba', 'mlb', 'nhl', 'mls', 'ufc', 'mma', 'fifa',
@@ -73,7 +74,7 @@ export default async function handler(req, res) {
 
   let leaderboard = [];
   try {
-    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
+    const r = await poly.fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
     if (r.ok) { const j = await r.json(); leaderboard = Array.isArray(j) ? j : (j.data || []); }
   } catch (e) {}
 
@@ -98,7 +99,7 @@ export default async function handler(req, res) {
   const marketMap = {};
   await Promise.all(whales.map(async whale => {
     try {
-      const r = await fetch(`https://data-api.polymarket.com/v2/positions?user=${whale.address}&sizeThreshold=0&limit=100&sortBy=current_value&sortDirection=DESC`);
+      const r = await poly.fetch(`https://data-api.polymarket.com/v2/positions?user=${whale.address}&sizeThreshold=0&limit=100&sortBy=current_value&sortDirection=DESC`);
       if (!r.ok) return;
       const body = await r.json();
       const positions = Array.isArray(body) ? body : (body.data || []);
@@ -133,5 +134,5 @@ export default async function handler(req, res) {
     .sort((a, b) => b.totalValue - a.totalValue)
     .slice(0, 20);
 
-  res.status(200).json(markets);
+  poly.send(res, markets, 'sports');
 }

@@ -4,22 +4,22 @@
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Politics Whale Tracker — Smart Money on Elections, Fed & More | WhaleTrack</title>
+  <title>Polymarket Whale Positions on Elections &amp; Fed | WhaleTrack</title>
 
-  <meta name="description" content="Track the biggest Polymarket traders betting on the 2028 election, Fed rate decisions, and political markets in real time. See whale positions and copy their bets."/>
+  <meta name="description" content="See which side the biggest Polymarket traders hold on the 2028 election, Fed rate cuts and world politics. Live position sizes, updated every few minutes."/>
   <meta name="keywords" content="election prediction market, polymarket politics, 2028 election odds, fed rate polymarket, political whale tracker, smart money politics, election betting"/>
   <link rel="canonical" href="https://whaletrack.app/politics"/>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐋</text></svg>"/>
 
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://whaletrack.app/politics"/>
-  <meta property="og:title" content="Politics Whale Tracker — Where Smart Money is Going on Elections & Policy"/>
-  <meta property="og:description" content="Track whale bets on the 2028 election, Fed decisions, and political markets on Polymarket in real time."/>
+  <meta property="og:title" content="Polymarket Whale Positions on Elections &amp; Fed"/>
+  <meta property="og:description" content="See which side the biggest Polymarket traders hold on the 2028 election, Fed rate cuts and world politics. Live position sizes, updated every few minutes."/>
   <meta property="og:image" content="https://whaletrack.app/og-sports.png?v=3"/>
 
   <meta name="twitter:card" content="summary_large_image"/>
-  <meta name="twitter:title" content="Politics Whale Tracker — Where Smart Money is Going on Elections & Policy"/>
-  <meta name="twitter:description" content="Real-time whale positions on political prediction markets. Follow the smart money on 2028 election, Fed, and more."/>
+  <meta name="twitter:title" content="Polymarket Whale Positions on Elections &amp; Fed"/>
+  <meta name="twitter:description" content="See which side the biggest Polymarket traders hold on the 2028 election, Fed rate cuts and world politics. Live position sizes, updated every few minutes."/>
   <meta name="twitter:image" content="https://whaletrack.app/og-sports.png?v=3"/>
 
   <script type="application/ld+json">
@@ -416,6 +416,7 @@ function renderActivity(items) {
   }).join('');
 }
 
+let marketsShown = false, retryTimer;
 async function loadAll() {
   try {
     const [politicsRes, activityRes] = await Promise.all([
@@ -424,6 +425,15 @@ async function loadAll() {
     ]);
     const markets  = politicsRes.ok  ? await politicsRes.json()  : [];
     const activity = activityRes.ok  ? await activityRes.json()  : [];
+    // Server says Polymarket turned it away: keep what is on screen and ask again shortly
+    clearTimeout(retryTimer);
+    if (!politicsRes.ok) {
+      if (!marketsShown) document.getElementById('marketsGrid').innerHTML = '<div class="empty" style="grid-column:1/-1">Polymarket is busy. Trying again in a few seconds…</div>';
+      renderActivity(activity);
+      retryTimer = setTimeout(loadAll, 20000);
+      return;
+    }
+    marketsShown = true;
 
     const whaleCount = new Set((markets.flatMap(m => m.bets || [])).map(b => b.whale)).size;
     const totalVol   = markets.reduce((s, m) => s + (m.totalValue || 0), 0);

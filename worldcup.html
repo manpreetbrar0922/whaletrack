@@ -810,6 +810,7 @@ function renderActivity(items) {
 }
 
 // ===== LOAD =====
+let marketsShown = false, retryTimer;
 async function loadAll() {
   try {
     const [matchRes, activityRes] = await Promise.all([
@@ -819,6 +820,15 @@ async function loadAll() {
 
     const markets  = matchRes.ok  ? await matchRes.json()  : [];
     const activity = activityRes.ok ? await activityRes.json() : [];
+    // Server says Polymarket turned it away: keep what is on screen and ask again shortly
+    clearTimeout(retryTimer);
+    if (!matchRes.ok) {
+      if (!marketsShown) document.getElementById('marketsGrid').innerHTML = '<div class="empty" style="grid-column:1/-1">Polymarket is busy. Trying again in a few seconds…</div>';
+      renderActivity(activity);
+      retryTimer = setTimeout(loadAll, 20000);
+      return;
+    }
+    marketsShown = true;
 
     // Hero stats
     const whaleCount = new Set((markets.flatMap(m => m.bets || [])).map(b => b.whale)).size;

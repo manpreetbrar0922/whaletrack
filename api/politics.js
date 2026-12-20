@@ -1,9 +1,10 @@
 import { sideOf, isUndecided } from './_sides.js';
+import { polySession } from './_poly.js';
 // Vercel serverless function — whale positions grouped by politics market
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
-  res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
+  const poly = polySession();
 
   // Safe substring matches (won't produce false positives)
   const POLITICS_PARTIAL = [
@@ -17,7 +18,7 @@ export default async function handler(req, res) {
     'nato', 'ukraine', 'russia', 'china', 'taiwan',
     'tariff', 'sanctions', 'legislation', 'bill passes',
     'fda', 'regulation', 'executive order',
-    'g7', 'g20', 'un vote', 'geopolit',
+    'g7', 'g20', 'un vote', 'geopolitics', 'geopolitical', 'chinese', 'ukrainian',
     '2026 election', '2028 election', '2028 president',
     'win the white house', 'win the presidency',
     'governor', 'mayor', 'chancellor', 'prime minister',
@@ -28,8 +29,9 @@ export default async function handler(req, res) {
 
   function isPolitics(title) {
     const t = (title || '').toLowerCase();
-    if (POLITICS_PARTIAL.some(k => t.includes(k))) return true;
-    return POLITICS_EXACT.some(k => new RegExp(`\\b${k}\\b`).test(t));
+    // Whole words only: "advance" is not "vance" and "Senators" is not "nato"
+    return [...POLITICS_PARTIAL, ...POLITICS_EXACT].some(k =>
+      new RegExp(`\\b${k}(?:s|n|ns|al|ship)?\\b`).test(t));
   }
 
   const knownNames = {
@@ -51,7 +53,7 @@ export default async function handler(req, res) {
 
   let leaderboard = [];
   try {
-    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50');
+    const r = await poly.fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50');
     if (r.ok) { const j = await r.json(); leaderboard = Array.isArray(j) ? j : (j.data || []); }
   } catch (e) {}
 
@@ -75,7 +77,7 @@ export default async function handler(req, res) {
   const marketMap = {};
   await Promise.all(whales.map(async whale => {
     try {
-      const r = await fetch(`https://data-api.polymarket.com/v2/positions?user=${whale.address}&sizeThreshold=0&limit=100&sortBy=current_value&sortDirection=DESC`);
+      const r = await poly.fetch(`https://data-api.polymarket.com/v2/positions?user=${whale.address}&sizeThreshold=0&limit=100&sortBy=current_value&sortDirection=DESC`);
       if (!r.ok) return;
       const body = await r.json();
       const positions = Array.isArray(body) ? body : (body.data || []);
@@ -110,5 +112,5 @@ export default async function handler(req, res) {
     .sort((a, b) => b.totalValue - a.totalValue)
     .slice(0, 20);
 
-  res.status(200).json(markets);
+  poly.send(res, markets, 'politics');
 }

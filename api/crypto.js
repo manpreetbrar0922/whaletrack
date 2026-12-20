@@ -1,9 +1,10 @@
 import { sideOf, isUndecided } from './_sides.js';
+import { polySession } from './_poly.js';
 // Vercel serverless function — whale positions grouped by crypto market
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
-  res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=60');
+  const poly = polySession();
 
   // Terms that need whole-word matching (avoid false positives like eth→Ethiopia, sol→dissolution)
   const CRYPTO_EXACT = ['btc', 'eth', 'sol', 'xrp', 'ada', 'bnb', 'doge', 'avax', 'matic', 'link', 'nft', 'defi'];
@@ -45,7 +46,7 @@ export default async function handler(req, res) {
   // Build whale list (leaderboard top 10 + known wallets)
   let leaderboard = [];
   try {
-    const r = await fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50');
+    const r = await poly.fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50');
     if (r.ok) { const j = await r.json(); leaderboard = Array.isArray(j) ? j : (j.data || []); }
   } catch (e) {}
 
@@ -70,7 +71,7 @@ export default async function handler(req, res) {
   // Fetch open crypto positions for all whales in parallel
   const allResults = await Promise.all(whales.map(async whale => {
     try {
-      const r = await fetch(
+      const r = await poly.fetch(
         `https://data-api.polymarket.com/v2/positions?user=${whale.address}&limit=100&sizeThreshold=0&sortBy=current_value&sortDirection=DESC`
       );
       if (!r.ok) return [];
@@ -122,5 +123,5 @@ export default async function handler(req, res) {
     })
     .sort((a, b) => b.totalValue - a.totalValue);
 
-  res.status(200).json(result);
+  poly.send(res, result, 'crypto');
 }
