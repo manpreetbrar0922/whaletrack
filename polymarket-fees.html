@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Polymarket Fees Explained: What You Really Pay | WhaleTrack</title>
+  <meta name="description" content="What Polymarket charges, with the formula and a simple table. Taker fees by category, who pays nothing, and a worked example. Checked against Polymarket docs, 20 Dec 2026.">
+  <link rel="canonical" href="https://whaletrack.app/polymarket-fees">
+  <meta property="og:title" content="Polymarket Fees Explained: What You Really Pay">
+  <meta property="og:description" content="What Polymarket charges, with the formula and a simple table. Taker fees by category, who pays nothing, and a worked example. Checked against Polymarket docs, 20 Dec 2026.">
+  <meta property="og:url" content="https://whaletrack.app/polymarket-fees">
+  <meta property="og:image" content="https://whaletrack.app/og-image.png">
+  <meta property="og:type" content="article">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Polymarket fees explained: what you really pay", "dateModified": "2026-12-20", "author": {"@type": "Organization", "name": "WhaleTrack"}, "mainEntityOfPage": "https://whaletrack.app/polymarket-fees"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Polymarket charge fees?", "acceptedAnswer": {"@type": "Answer", "text": "Polymarket charges a small taker fee on most markets, and none on geopolitics markets. Makers (people who place resting limit orders) are never charged, and Polymarket does not charge to deposit or withdraw USDC."}}, {"@type": "Question", "name": "How much is the Polymarket fee?", "acceptedAnswer": {"@type": "Answer", "text": "The fee is the share count times the fee rate times price times (1 minus price). At a 50 cent price on 100 shares, the fee is $1.25 at a 0.05 rate and $0.25 at a 0.01 rate."}}, {"@type": "Question", "name": "Which Polymarket markets have no fees?", "acceptedAnswer": {"@type": "Answer", "text": "Geopolitics markets are fee-free according to Polymarket's documentation."}}]}]}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6RN22NVFVP"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-6RN22NVFVP');</script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0d1117; color: #e6edf3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.65; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid #21262d; }
+    nav a { color: #e6edf3; text-decoration: none; font-weight: 800; font-size: 18px; }
+    nav a span { color: #58a6ff; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; }
+    h1 { font-size: 30px; line-height: 1.25; margin-bottom: 12px; }
+    h2 { font-size: 21px; margin: 32px 0 8px; }
+    p, li { color: #b1bac4; font-size: 16px; margin-top: 8px; }
+    ul { padding-left: 20px; }
+    .box { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 14px 18px; margin-top: 16px; }
+    .warn { border-color: #9e6a03; }
+    .btn { display: inline-block; color: #fff; font-weight: 700; text-decoration: none; padding: 11px 20px; border-radius: 9px; margin: 12px 10px 0 0; font-size: 15px; background: #238636; }
+    .btn.fg { background: #0b7a56; }
+    .small { font-size: 13px; color: #8b949e; margin-top: 10px; }
+    a.text { color: #58a6ff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #21262d; color: #b1bac4; vertical-align: top; }
+    th { color: #e6edf3; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">🐋 Whale<span>Track</span></a>
+    <a href="/" style="font-size:14px;color:#58a6ff;">See whale bets →</a>
+  </nav>
+  <main>
+    <h1>Polymarket fees explained: what you really pay</h1>
+    <p>Short answer: Polymarket charges a small <strong>taker fee</strong> on most markets. Some markets are free. This page follows Polymarket's own fee page, checked on 20 December 2026. Fees can change, so check the market before you trade.</p>
+    <h2>Who pays</h2>
+    <ul>
+      <li><strong>Takers pay.</strong> You are a taker when you buy or sell at the price already on the order book.</li>
+      <li><strong>Makers pay nothing.</strong> You are a maker when you place a limit order that waits for someone else.</li>
+      <li><strong>Deposits and withdrawals:</strong> Polymarket charges no fee to move USDC in or out. A third party like Coinbase or MoonPay may charge its own.</li>
+    </ul>
+    <h2>The formula</h2>
+    <div class="box"><p><strong>fee = shares × fee rate × price × (1 − price)</strong></p><p class="small">Price is between 0 and 1 (so 40¢ is 0.40). The fee is biggest near 50¢ and shrinks toward 1¢ and 99¢.</p></div>
+    <h2>Fee rate by category</h2>
+    <table>
+      <tr><th>Category</th><th>Taker fee rate</th></tr>
+      <tr><td>Sports</td><td>0.05</td></tr>
+      <tr><td>Politics: elections</td><td>0.05</td></tr>
+      <tr><td>Finance, Tech, Combos, Other</td><td>0.05</td></tr>
+      <tr><td>Crypto: BTC 5-minute and 15-minute up/down</td><td>0.05</td></tr>
+      <tr><td>Crypto: all other</td><td>0.01</td></tr>
+      <tr><td>Politics (not elections or geopolitics), Economics, Culture, Weather, Mentions</td><td>0.01</td></tr>
+      <tr><td>Geopolitics</td><td>0 (free)</td></tr>
+    </table>
+    <h2>A worked example</h2>
+    <p>You buy 100 shares at 50¢. That is a $50 trade.</p>
+    <ul>
+      <li>At the <strong>0.05</strong> rate the fee is <strong>$1.25</strong> (2.5% of the trade).</li>
+      <li>At the <strong>0.01</strong> rate the fee is <strong>$0.25</strong> (0.5% of the trade).</li>
+    </ul>
+    <p>At 90¢ the same 100 shares cost $90 and the 0.05 fee is only $0.45, because the fee shrinks near the extremes.</p>
+    <h2>What this means for copying whales</h2>
+    <p>If you copy a bet, you usually take the price on the book, so you pay the taker fee and may also get a slightly worse price than the whale did. On sports and election markets, the 0.05 rate adds up if you trade often. Small, patient limit orders avoid the fee.</p>
+    <h2>Common questions</h2>
+    <h2 style="font-size:17px">Does Polymarket charge fees?</h2><p>Yes, a small taker fee on most markets, none on geopolitics markets, and none for makers.</p>
+    <h2 style="font-size:17px">Is it free to deposit?</h2><p>Polymarket charges nothing to deposit or withdraw USDC, but your payment provider might.</p>
+    <p class="small">Source: Polymarket documentation, "Trading Fees", docs.polymarket.com/trading/fees, read 20 Dec 2026.</p>
+    <div class="box">
+      <p><strong>Ready to look at a market?</strong> Not every site works in every country, so check yours first.</p>
+      <a class="btn" href="/where-to-trade">Which site works in my country? →</a>
+      <a class="btn" href="https://polymarket.com?via=manpreet-singh-brar" target="_blank" rel="noopener sponsored" onclick="if(window.gtag)gtag('event','polymarket_click',{event_label:'polymarket-fees'})">Polymarket →</a>
+      <a class="btn fg" href="https://go.foregate.com/HCNO2vT" target="_blank" rel="noopener sponsored" onclick="if(window.gtag)gtag('event','foregate_click',{event_label:'polymarket-fees'})">ForeGate →</a>
+      <p class="small">Referral links: if you sign up through the Polymarket or ForeGate buttons, WhaleTrack earns a share of the trading fees, at no extra cost to you. Not financial advice. Only use money you can afford to lose.</p>
+    </div>
+    <p class="small">More: <a class="text" href="/polymarket-fees">Polymarket fees</a> · <a class="text" href="/is-polymarket-legal">Is Polymarket legal?</a> · <a class="text" href="/polymarket-vs-kalshi">Polymarket vs Kalshi</a> · <a class="text" href="/polymarket-alternatives">Alternatives</a> · <a class="text" href="/how-to-start">First-trade guide</a></p>
+  </main>
+</body>
+</html>
