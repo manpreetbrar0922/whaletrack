@@ -942,6 +942,7 @@
     }
     .wt-feed-copy-btn:hover { opacity: 1; background: rgba(88,166,255,0.1); }
   </style>
+<script src="/assets/geo.js" defer></script>
 </head>
 <body>
 
@@ -3320,7 +3321,10 @@ setInterval(refreshActivity, 60 * 1000);
   // ── Old "Copy Bet" links (?trade=slug) go straight to the market ──
   (function checkTradeParam() {
     const slug = new URLSearchParams(window.location.search).get('trade');
-    if (slug) window.location.replace(polymarketUrl(slug));
+    if (slug) (window.WT_GEO_READY || Promise.resolve()).then(function () {
+      if (window.WT_GEO && window.WT_GEO.blocked) window.WT_GEO.notice(polymarketUrl(slug));
+      else window.location.replace(polymarketUrl(slug));
+    });
   })();
 
 })();
