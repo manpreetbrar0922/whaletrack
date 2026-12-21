@@ -131,7 +131,7 @@
     if (!c) { box.innerHTML = ''; return; }
     var s = status(c, r);
     box.innerHTML =
-      card('pm','Polymarket', s.pm, 'Not on Polymarket\'s blocked list for new trades. Still check your local laws.', 'Polymarket is close-only here: you cannot open new trades.', 'Open Polymarket →', '') +
+      card('pm','Polymarket', s.pm ? true : 'maybe', s.pm ? 'Not on Polymarket\'s blocked list for new trades. Still check your local laws.' : 'Polymarket\'s main site lists new trades as closed here' + (c === 'US' ? ', and Polymarket has been setting up a separate US version' : '') + '. Check Polymarket\'s own page to see what is open to you. Please do not use a VPN.', '', 'Open Polymarket →', '') +
       card('fg','ForeGate', s.fg ? 'maybe' : false, 'Not named in ForeGate\'s terms, but its terms also say "other restricted territories". Check on its site before you deposit. It trades in USDT and is a newer, smaller platform.', 'ForeGate does not allow trading from here.', 'Open ForeGate →', 'fg') +
       card('ka','Kalshi', s.ka ? 'maybe' : false, 'Kalshi is built for US residents, and it asks for ID and legal details to sign up. Some states have limits and it can keep a waitlist. Search for Kalshi by name and read its own rules.', 'Kalshi is aimed at US residents, so it is likely not open here.', 'Open Kalshi →', 'ka');
     if (window.gtag) gtag('event','where_to_trade_pick',{event_label:c+(r?'-'+r:'')});
