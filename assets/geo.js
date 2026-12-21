@@ -4,6 +4,9 @@
    List copied from Polymarket's own docs (docs.polymarket.com/api-reference/geoblock), checked 20 Dec 2026.
    It changes over time, so re-check it now and then. If the lookup fails we do nothing. */
 (function () {
+  // Set to true to hide the referral link from visitors in places where Polymarket is close-only.
+  // Turned OFF on 20 Dec 2026 at Manpreet's request: links always work for everyone.
+  var ENFORCE = false;
   var COUNTRIES = ('AR AU BY BE BI BR CF CD ET FR DE IQ IT LB LY MM NZ NI KP PL RU SG SO SK SI SS SD TW TH GB US UM VE YE ZW ' +
                    'IR SY CU IE JP NL KR').split(' ');
   var CA_REGIONS = { AB: 'Alberta', BC: 'British Columbia', ON: 'Ontario', QC: 'Quebec' };
@@ -45,6 +48,8 @@
     var v = document.getElementById('wtGeoView');
     if (v) v.onclick = function () { realOpen.call(window, noRef(url), '_blank', 'noopener'); wrap.remove(); };
   }
+
+  if (!ENFORCE) { window.WT_GEO = state; state.notice = notice; window.WT_GEO_READY = Promise.resolve(state); return; }
 
   // Every "open Polymarket with our link" goes through here
   window.open = function (u) {
