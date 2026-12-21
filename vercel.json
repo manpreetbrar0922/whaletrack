@@ -9,6 +9,7 @@
     { "source": "/champions-league.html", "destination": "/champions-league", "permanent": true },
     { "source": "/crypto.html", "destination": "/crypto", "permanent": true },
     { "source": "/how-to-start.html", "destination": "/how-to-start", "permanent": true },
+    { "source": "/where-to-trade.html", "destination": "/where-to-trade", "permanent": true },
     { "source": "/how-to-start-mexico.html", "destination": "/how-to-start/mexico", "permanent": true },
     { "source": "/how-to-start-philippines.html", "destination": "/how-to-start/philippines", "permanent": true },
     { "source": "/hot-bets.html", "destination": "/hot-bets", "permanent": true },
@@ -35,6 +36,7 @@
   ],
   "rewrites": [
     { "source": "/how-to-start",             "destination": "/how-to-start.html"           },
+    { "source": "/where-to-trade",           "destination": "/where-to-trade.html"         },
     { "source": "/how-to-start/mexico",      "destination": "/how-to-start-mexico.html"    },
     { "source": "/how-to-start/philippines", "destination": "/how-to-start-philippines.html" },
     { "source": "/calculator",               "destination": "/calculator.html"             },

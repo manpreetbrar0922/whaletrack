@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Where Can You Trade? Polymarket, ForeGate and Kalshi by Country | WhaleTrack</title>
+  <meta name="description" content="Pick your country and see which prediction market you can use: Polymarket, ForeGate or Kalshi. Plain answers, checked against each site's own rules.">
+  <link rel="canonical" href="https://whaletrack.app/where-to-trade">
+  <meta property="og:title" content="Which prediction market can you use in your country?">
+  <meta property="og:description" content="Polymarket, ForeGate and Kalshi do not all work everywhere. Pick your country and see.">
+  <meta property="og:url" content="https://whaletrack.app/where-to-trade">
+  <meta property="og:image" content="https://whaletrack.app/og-image.png">
+  <meta property="og:type" content="article">
+  <meta name="twitter:card" content="summary_large_image">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-6RN22NVFVP"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-6RN22NVFVP');</script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0d1117; color: #e6edf3; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid #21262d; }
+    nav a { color: #e6edf3; text-decoration: none; font-weight: 800; font-size: 18px; }
+    nav a span { color: #58a6ff; }
+    main { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+    h1 { font-size: 30px; line-height: 1.25; margin-bottom: 10px; }
+    h2 { font-size: 20px; margin: 34px 0 10px; }
+    p, li { color: #b1bac4; font-size: 16px; }
+    .small { font-size: 13px; color: #8b949e; margin-top: 10px; }
+    select { background: #161b22; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; padding: 11px 12px; font-size: 16px; width: 100%; max-width: 360px; margin: 6px 0 4px; }
+    label { font-size: 14px; color: #8b949e; display: block; margin-top: 12px; }
+    .cards { display: grid; gap: 12px; margin-top: 18px; }
+    .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px 18px; }
+    .card h3 { font-size: 18px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+    .tag { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+    .yes { background: rgba(63,185,80,.15); color: #3fb950; }
+    .no { background: rgba(248,81,73,.15); color: #f85149; }
+    .maybe { background: rgba(210,153,34,.15); color: #d29922; }
+    .card p { font-size: 14px; margin-top: 6px; }
+    .btn { display: inline-block; font-weight: 700; text-decoration: none; padding: 10px 20px; border-radius: 9px; margin-top: 10px; font-size: 14px; color: #fff; background: #238636; }
+    .btn.fg { background: #0b7a56; } .btn.ka { background: #1f6feb; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #21262d; color: #b1bac4; }
+    th { color: #e6edf3; }
+    td.y { color: #3fb950; } td.n { color: #f85149; } td.m { color: #d29922; }
+    .warn { border-color: #9e6a03; background: #161b22; border: 1px solid #9e6a03; border-radius: 12px; padding: 14px 16px; margin-top: 18px; }
+    a.text { color: #58a6ff; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">🐋 Whale<span>Track</span></a>
+    <a href="/" style="font-size:14px;color:#58a6ff;">See whale bets →</a>
+  </nav>
+  <main>
+    <h1>Which prediction market can you use in your country?</h1>
+    <p>Polymarket, ForeGate and Kalshi do not work in the same places. Pick where you live and see.</p>
+
+    <label for="wtCountry">Your country</label>
+    <select id="wtCountry"><option value="">Choose a country…</option></select>
+    <div id="wtRegionWrap" style="display:none"><label for="wtRegion">Your province</label>
+    <select id="wtRegion"><option value="">Other province or territory</option><option value="AB">Alberta</option><option value="BC">British Columbia</option><option value="ON">Ontario</option><option value="QC">Quebec</option></select></div>
+    <p class="small" id="wtAuto"></p>
+
+    <div class="cards" id="wtCards"></div>
+
+    <div class="warn">
+      <p><strong>Please read:</strong> "Not on the blocked list" does not mean it is legal where you live. Some countries have their own laws on online betting. Check your local rules, never use a VPN to get around a block (it breaks the sites' rules and can freeze your account), and only use money you can afford to lose.</p>
+    </div>
+
+    <h2>Quick table</h2>
+    <table>
+      <tr><th>Country</th><th>Polymarket</th><th>ForeGate</th><th>Kalshi</th></tr>
+      <tr><td>United States</td><td class="n">No</td><td class="n">No</td><td class="m">Check first</td></tr>
+      <tr><td>Canada: Alberta, BC, Quebec</td><td class="n">No</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>Canada: Ontario</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>Canada: other provinces</td><td class="y">Open</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>United Kingdom</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>France</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>Germany</td><td class="n">No</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>Italy</td><td class="n">No</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>Brazil</td><td class="n">No</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>Argentina</td><td class="n">No</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>Australia</td><td class="n">No</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>New Zealand</td><td class="n">No</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>Singapore</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>Malaysia</td><td class="y">Open</td><td class="n">No</td><td class="n">No</td></tr>
+      <tr><td>Mexico</td><td class="y">Open</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>Philippines</td><td class="y">Open</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>India</td><td class="y">Open</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>United Arab Emirates</td><td class="y">Open</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>Turkey</td><td class="y">Open</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>Nigeria</td><td class="y">Open</td><td class="m">Check first</td><td class="n">No</td></tr>
+      <tr><td>South Africa</td><td class="y">Open</td><td class="m">Check first</td><td class="n">No</td></tr>
+    </table>
+    <p class="small">Polymarket's list is from its own docs (checked 20 Dec 2026). ForeGate's is from its terms of use, which also say "or any other restricted territory", so check on its site before you deposit. Kalshi says it is for US residents (some US states have limits, and it keeps a waitlist). These rules change, so always read each site's own page before you sign up.</p>
+
+    <h2>The three, in one line each</h2>
+    <ul>
+      <li><strong>Polymarket</strong>: the biggest prediction market. Politics, crypto, sports. Not open for new trades in the US, UK, Canada (some provinces), Singapore, France, Germany and some other places.</li>
+      <li><strong>ForeGate</strong>: a newer, smaller crypto market for sports, esports and crypto. You trade with USDT from your own wallet. Open in some places where Polymarket is not, but not the US, UK or Singapore.</li>
+      <li><strong>Kalshi</strong>: a US-regulated market. The option for people in the US.</li>
+    </ul>
+    <p class="small">Referral links: if you sign up through the Polymarket or ForeGate buttons, WhaleTrack earns a share of the trading fees, at no extra cost to you.</p>
+    <p class="small"><a class="text" href="/how-to-start">New here? Read the first-trade guide →</a></p>
+  </main>
+<script>
+(function(){
+  var PM = new Set('AR AU BE BI BR BY CD CF CU DE ET FR GB IE IQ IR IT JP KP KR LB LY MM NI NL NZ PL RU SD SG SI SK SO SS SY TH TW UM US VE YE ZW'.split(' ')), PMCA = {AB:1,BC:1,ON:1,QC:1};
+  var FGB = new Set('BE FR GB MY PL SG TH TW US'.split(' ')), FGCA = {ON:1};
+  var URL = { pm: 'https://polymarket.com?via=manpreet-singh-brar', fg: 'https://go.foregate.com/HCNO2vT', ka: 'https://kalshi.com/' };
+  var CODES = 'AD AE AF AG AI AL AM AO AR AT AU AW AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NZ OM PA PE PG PH PK PL PT PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SN SO SR SS ST SV SY SZ TD TG TH TJ TM TN TO TR TT TW TZ UA UG US UY UZ VE VN VU WS YE ZA ZM ZW'.split(' ');
+  var names = new Intl.DisplayNames(['en'], {type:'region'});
+  var list = CODES.map(function(c){ return [c, names.of(c)]; }).sort(function(a,b){ return a[1].localeCompare(b[1]); });
+  var sel = document.getElementById('wtCountry'), reg = document.getElementById('wtRegion'), regWrap = document.getElementById('wtRegionWrap');
+  list.forEach(function(p){ var o=document.createElement('option'); o.value=p[0]; o.textContent=p[1]; sel.appendChild(o); });
+
+  function status(c, r) {
+    var pm = c==='CA' ? !PMCA[r] : !PM.has(c);
+    var fg = c==='CA' ? !FGCA[r] : !FGB.has(c);
+    var ka = c==='US';
+    return { pm: pm, fg: fg, ka: ka };
+  }
+  function card(key, name, ok, yesText, noText, btn, cls) {
+    var tag = ok === true ? '<span class="tag yes">Open</span>' : ok === 'maybe' ? '<span class="tag maybe">Check first</span>' : '<span class="tag no">Not available</span>';
+    var link = ok ? '<a class="btn '+cls+'" target="_blank" rel="noopener sponsored" href="'+URL[key]+'" data-p="'+key+'">'+btn+'</a>' : '';
+    return '<div class="card"><h3>'+name+tag+'</h3><p>'+(ok?yesText:noText)+'</p>'+link+'</div>';
+  }
+  function render() {
+    var c = sel.value, r = reg.value;
+    regWrap.style.display = c === 'CA' ? 'block' : 'none';
+    var box = document.getElementById('wtCards');
+    if (!c) { box.innerHTML = ''; return; }
+    var s = status(c, r);
+    box.innerHTML =
+      card('pm','Polymarket', s.pm, 'Not on Polymarket\'s blocked list for new trades. Still check your local laws.', 'Polymarket is close-only here: you cannot open new trades.', 'Open Polymarket →', '') +
+      card('fg','ForeGate', s.fg ? 'maybe' : false, 'Not named in ForeGate\'s terms, but its terms also say "other restricted territories". Check on its site before you deposit. It trades in USDT and is a newer, smaller platform.', 'ForeGate does not allow trading from here.', 'Open ForeGate →', 'fg') +
+      card('ka','Kalshi', s.ka ? 'maybe' : false, 'Kalshi is built for US residents. Some states have limits and it can keep a waitlist.', 'Kalshi is aimed at US residents, so it is likely not open here.', 'Open Kalshi →', 'ka');
+    if (window.gtag) gtag('event','where_to_trade_pick',{event_label:c+(r?'-'+r:'')});
+  }
+  sel.addEventListener('change', render); reg.addEventListener('change', render);
+  document.getElementById('wtCards').addEventListener('click', function(e){
+    var a = e.target.closest('a[data-p]'); if (a && window.gtag) gtag('event', a.dataset.p === 'fg' ? 'foregate_click' : a.dataset.p === 'pm' ? 'polymarket_click' : 'kalshi_click', {event_label:'where-to-trade'});
+  });
+  // Pre-pick from the visitor's location (only a convenience; they can change it)
+  fetch('/api/geo').then(function(r){return r.json();}).then(function(g){
+    if (g && g.country && CODES.indexOf(g.country) !== -1) {
+      sel.value = g.country; if (g.country === 'CA') reg.value = ({AB:1,BC:1,ON:1,QC:1})[g.region] ? g.region : '';
+      document.getElementById('wtAuto').textContent = 'We guessed your country from your connection. Change it if that is wrong.';
+      render();
+    }
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
