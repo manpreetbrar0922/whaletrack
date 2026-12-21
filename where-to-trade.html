@@ -121,7 +121,7 @@
   }
   function card(key, name, ok, yesText, noText, btn, cls) {
     var tag = ok === true ? '<span class="tag yes">Open</span>' : ok === 'maybe' ? '<span class="tag maybe">Check first</span>' : '<span class="tag no">Not available</span>';
-    var link = ok ? '<a class="btn '+cls+'" target="_blank" rel="noopener sponsored" href="'+URL[key]+'" data-p="'+key+'">'+btn+'</a>' : '';
+    var link = (ok && key !== 'ka') ? '<a class="btn '+cls+'" target="_blank" rel="noopener sponsored" href="'+URL[key]+'" data-p="'+key+'">'+btn+'</a>' : '';
     return '<div class="card"><h3>'+name+tag+'</h3><p>'+(ok?yesText:noText)+'</p>'+link+'</div>';
   }
   function render() {
@@ -133,7 +133,7 @@
     box.innerHTML =
       card('pm','Polymarket', s.pm, 'Not on Polymarket\'s blocked list for new trades. Still check your local laws.', 'Polymarket is close-only here: you cannot open new trades.', 'Open Polymarket →', '') +
       card('fg','ForeGate', s.fg ? 'maybe' : false, 'Not named in ForeGate\'s terms, but its terms also say "other restricted territories". Check on its site before you deposit. It trades in USDT and is a newer, smaller platform.', 'ForeGate does not allow trading from here.', 'Open ForeGate →', 'fg') +
-      card('ka','Kalshi', s.ka ? 'maybe' : false, 'Kalshi is built for US residents. Some states have limits and it can keep a waitlist.', 'Kalshi is aimed at US residents, so it is likely not open here.', 'Open Kalshi →', 'ka');
+      card('ka','Kalshi', s.ka ? 'maybe' : false, 'Kalshi is built for US residents, and it asks for ID and legal details to sign up. Some states have limits and it can keep a waitlist. Search for Kalshi by name and read its own rules.', 'Kalshi is aimed at US residents, so it is likely not open here.', 'Open Kalshi →', 'ka');
     if (window.gtag) gtag('event','where_to_trade_pick',{event_label:c+(r?'-'+r:'')});
   }
   sel.addEventListener('change', render); reg.addEventListener('change', render);
