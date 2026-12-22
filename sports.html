@@ -342,6 +342,15 @@ function isSports(title) {
   return SPORTS_KEYWORDS.some(k => t.includes(k));
 }
 
+const LEAGUE = window.LEAGUE || '';
+function inLeague(m) {
+  const slug = m.slug || '', title = m.title || '';
+  if (LEAGUE === 'nfl') return /^(nfl|pro-football)-/.test(slug) || /\bNFL\b/i.test(title);
+  if (LEAGUE === 'nba') return /^(nba|pro-basketball)-/.test(slug) || /\bNBA\b/i.test(title);
+  if (LEAGUE === 'epl') return /^epl-/.test(slug) || (/\bEPL\b|Premier League/i.test(title) && !/Indian/i.test(title));
+  return true;
+}
+
 function marketUrl(slug) {
   return slug ? `https://polymarket.com/event/${slug}?via=manpreet-singh-brar` : AFFILIATE;
 }
@@ -431,7 +440,7 @@ function renderMarkets(markets) {
 function renderActivity(items) {
   const feed  = document.getElementById('activityFeed');
   const badge = document.getElementById('activityBadge');
-  const sports = items.filter(t => isSports(t.title));
+  const sports = items.filter(t => LEAGUE ? inLeague(t) : isSports(t.title));
   if (!sports.length) {
     badge.textContent = '0 trades';
     feed.innerHTML = '<div class="empty" style="padding:32px">No recent whale sports trades. Whales are quiet for now 🤫</div>';
@@ -467,11 +476,11 @@ function renderActivity(items) {
   }).join('');
 }
 
-let marketsShown = false, retryTimer;
+let marketsShown = !!window.PRERENDERED, retryTimer;
 async function loadAll() {
   try {
     const [sportsRes, activityRes] = await Promise.all([
-      fetch('/api/sports'),
+      fetch('/api/sports' + (LEAGUE ? '?league=' + LEAGUE : '')),
       fetch('/api/activity'),
     ]);
     const markets  = sportsRes.ok    ? await sportsRes.json()    : [];
@@ -494,7 +503,7 @@ async function loadAll() {
     renderMarkets(markets);
     renderActivity(activity);
   } catch(e) {
-    document.getElementById('marketsGrid').innerHTML = '<div class="empty">Failed to load data. Please refresh.</div>';
+    if (!marketsShown) document.getElementById('marketsGrid').innerHTML = '<div class="empty">Failed to load data. Please refresh.</div>';
   }
 }
 

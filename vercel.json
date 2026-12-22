@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/trade.js":        { "regions": ["iad1"] },
-    "api/trade-params.js": { "regions": ["iad1"] }
+    "api/trade-params.js": { "regions": ["iad1"] },
+    "api/sports-page.js":  { "includeFiles": "sports.html" }
   },
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
@@ -54,7 +55,10 @@
     { "source": "/polymarket-copy-trading",  "destination": "/polymarket-copy-trading.html"  },
     { "source": "/worldcup",               "destination": "/worldcup.html"               },
     { "source": "/crypto",                 "destination": "/crypto.html"                 },
-    { "source": "/sports",                 "destination": "/sports.html"                 },
+    { "source": "/sports", "destination": "/api/sports-page" },
+    { "source": "/sports/nfl", "destination": "/api/sports-page?league=nfl" },
+    { "source": "/sports/nba", "destination": "/api/sports-page?league=nba" },
+    { "source": "/sports/premier-league", "destination": "/api/sports-page?league=epl" },
     { "source": "/politics",               "destination": "/politics.html"               },
     { "source": "/premium",                "destination": "/premium.html"                },
     { "source": "/premium-success",        "destination": "/premium-success.html"        },

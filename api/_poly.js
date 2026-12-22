@@ -34,6 +34,7 @@ const lastGood = new Map();
 export function polySession() {
   let failed = 0;
   return {
+    get failed() { return failed; },
     async fetch(url, options) {
       try {
         const r = await polyFetch(url, options);
