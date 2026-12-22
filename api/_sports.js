@@ -79,16 +79,24 @@ export async function getSportsMarkets(poly) {
     'Referer': 'https://polymarket.com/',
   };
 
-  let leaderboard = [];
-  try {
-    const r = await poly.fetch('https://data-api.polymarket.com/v2/leaderboard?limit=50', { headers: POLY_HEADERS });
-    if (r.ok) { const j = await r.json(); leaderboard = Array.isArray(j) ? j : (j.data || []); }
-  } catch (e) {}
+  // Today's best and this week's best. "Today" starts again every evening (midnight UTC),
+  // and on its own it would drop big bettors in the middle of a game.
+  const top = async (period, n) => {
+    try {
+      const r = await poly.fetch(`https://data-api.polymarket.com/v2/leaderboard?limit=50&time_period=${period}`, { headers: POLY_HEADERS });
+      if (!r.ok) return [];
+      const j = await r.json();
+      return (Array.isArray(j) ? j : (j.data || [])).slice(0, n);
+    } catch (e) {
+      return [];
+    }
+  };
+  const [today, week] = await Promise.all([top('day', 30), top('week', 20)]);
 
   const seen = new Set();
   const whales = [];
 
-  for (const t of leaderboard.slice(0, 30)) {
+  for (const t of [...today, ...week]) {
     const addr = (t.user_id || t.proxyWallet || '').toLowerCase();
     if (!addr || seen.has(addr)) continue;
     seen.add(addr);
