@@ -264,6 +264,15 @@ export default async function handler(req, res) {
     });
   }
 
+  // ?quick=1: just names and profit, ready in about a second. The home page shows
+  // this while the full answer (win rates, open bets) is still being worked out.
+  if (req.query?.quick) {
+    res.setHeader('Cache-Control', leaderboard.length ? 's-maxage=60, stale-while-revalidate=300' : 's-maxage=20');
+    return res.status(200).json(whaleBase
+      .filter(w => !knownNotInLb.includes(w.address.toLowerCase()))
+      .map(w => ({ ...w, winRate: '—', trades: '—', topBet: null, pendingRedeems: 0, realizedPct: null, pnlAll: null, loading: true })));
+  }
+
   // Fetch win rate + trade count for all whales in parallel
   const stats = new Array(whaleBase.length);
   const allTime = new Array(whaleBase.length);

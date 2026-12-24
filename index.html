@@ -2315,7 +2315,7 @@ function renderWhales(whales) {
         </div>
         <div class="whale-stat-row">
           <span class="whale-stat-label">Reliability</span>
-          <span class="whale-stat-val" style="color:${reliColor};font-weight:800">${reliGrade} <span style="font-size:10px;font-weight:400;color:var(--text2)">(${wr !== '—' ? wr + '% WR' : 'no data'})</span></span>
+          <span class="whale-stat-val" style="color:${reliColor};font-weight:800">${reliGrade} <span style="font-size:10px;font-weight:400;color:var(--text2)">(${wr !== '—' ? wr + '% WR' : w.loading ? 'loading…' : 'no data'})</span></span>
         </div>
         <div class="whale-stat-row">
           <span class="whale-stat-label">Win Rate</span>
@@ -2448,6 +2448,25 @@ function renderSpikes(markets) {
   }).join('');
 }
 
+// ===== QUICK WHALE LIST =====
+// After a quiet spell the full whale list takes about 10 seconds to build.
+// On the first load, show names and profit meanwhile.
+async function loadWhales() {
+  const full = fetchWhales();
+  if (cachedWhales.length) return full; // a refresh keeps the cards already on screen
+  let done = false;
+  full.then(() => { done = true; });
+  setTimeout(async () => {
+    if (done) return;
+    try {
+      const res = await fetch('/api/whales?quick=1');
+      const list = res.ok ? await res.json() : [];
+      if (!done && list.length) renderWhales(list);
+    } catch (e) {}
+  }, 800);
+  return full;
+}
+
 // ===== LOAD ALL =====
 async function loadAll() {
   const btn = document.getElementById('refreshBtn');
@@ -2455,26 +2474,32 @@ async function loadAll() {
   btn.textContent = '↻ Loading...';
 
   try {
-    // Fetch all in parallel — each returns [] on failure, never throws
-    const [markets, whales, activity, battles, consensus] = await Promise.all([
-      fetchMarkets().catch(() => []),
-      fetchWhales().catch(() => []),
-      fetchActivity().catch(() => []),
-      fetchBattles().catch(() => []),
-      fetchConsensus().catch(() => []),
-    ]);
+    // Each part is drawn as soon as its own data arrives, so one slow feed
+    // cannot leave the whole page blank. Each returns [] on failure.
+    const show = (request, draw) => request.catch(() => []).then(data => {
+      try { draw(data); } catch (e) { console.error('draw error:', e); }
+      return data;
+    });
 
-    document.getElementById('statMarkets').textContent = markets.length;
-    checkWhaleAlerts(whales);
-    renderConsensus(consensus);
-    renderWhales(whales);
-    renderBattles(battles);
-    cachedActivity = activity;
-    renderLiveFeed(activity);
-    applyActivityFilter();
-    checkBigTrades(activity);
-    renderMovers(markets);
-    renderSpikes(markets);
+    const [markets, whales, activity] = await Promise.all([
+      show(fetchMarkets(), markets => {
+        document.getElementById('statMarkets').textContent = markets.length;
+        renderMovers(markets);
+        renderSpikes(markets);
+      }),
+      show(loadWhales(), whales => {
+        checkWhaleAlerts(whales);
+        if (whales.length || !cachedWhales.length) renderWhales(whales);
+      }),
+      show(fetchActivity(), activity => {
+        cachedActivity = activity;
+        renderLiveFeed(activity);
+        applyActivityFilter();
+        checkBigTrades(activity);
+      }),
+      show(fetchBattles(), renderBattles),
+      show(fetchConsensus(), renderConsensus),
+    ]);
 
     const anyData = whales.length || activity.length || markets.length;
     document.getElementById('lastUpdated').textContent = anyData
