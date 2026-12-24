@@ -4,6 +4,9 @@
     "api/trade-params.js": { "regions": ["iad1"] },
     "api/sports-page.js":  { "includeFiles": "sports.html" }
   },
+  "headers": [
+    { "source": "/api/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ],
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/calculator.html", "destination": "/calculator", "permanent": true },
