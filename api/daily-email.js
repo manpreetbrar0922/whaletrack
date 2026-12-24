@@ -29,14 +29,21 @@ async function checkPage({ url, label, keyword }) {
   } catch (e) { return { label, ok: false, reason: e.message || 'Timeout / network error' }; }
 }
 
-async function checkApi({ url, label }) {
+async function tryApi({ url, label }) {
   try {
-    const r = await fetch(HEALTH_BASE + url, { signal: AbortSignal.timeout(15000) });
+    const r = await fetch(HEALTH_BASE + url, { signal: AbortSignal.timeout(30000) });
     if (!r.ok) return { label, ok: false, reason: `HTTP ${r.status}` };
     const data = await r.json();
     if (!Array.isArray(data) && typeof data !== 'object') return { label, ok: false, reason: 'Not valid JSON' };
     return { label, ok: true, count: Array.isArray(data) ? data.length : null };
   } catch (e) { return { label, ok: false, reason: e.message || 'Timeout / network error' }; }
+}
+
+// The first load after a quiet night is slow (nothing is cached yet), so one slow
+// answer is not an outage. Only report a feed that fails twice in a row.
+async function checkApi(api) {
+  const first = await tryApi(api);
+  return first.ok ? first : tryApi(api);
 }
 
 async function sendHealthAlert(failures, results) {
@@ -46,7 +53,7 @@ async function sendHealthAlert(failures, results) {
     `<tr style="background:#1c0a0a"><td style="padding:8px 12px;color:#f85149;font-weight:700">❌ ${f.label}</td><td style="padding:8px 12px;color:#e6edf3">${f.reason}</td></tr>`
   ).join('');
   const allRows = results.map(r =>
-    `<tr><td style="padding:6px 12px;color:${r.ok ? '#3fb950' : '#f85149'}">${r.ok ? '✅' : '❌'} ${r.label}</td><td style="padding:6px 12px;color:#8b949e">${r.ok ? (r.count !== null ? `${r.count} items` : 'OK') : r.reason}</td></tr>`
+    `<tr><td style="padding:6px 12px;color:${r.ok ? '#3fb950' : '#f85149'}">${r.ok ? '✅' : '❌'} ${r.label}</td><td style="padding:6px 12px;color:#8b949e">${r.ok ? (r.count != null ? `${r.count} items` : 'OK') : r.reason}</td></tr>`
   ).join('');
   const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d1117;padding:24px;border-radius:12px;max-width:600px">
     <h2 style="color:#f85149;margin:0 0 8px">🚨 WhaleTrack Health Check Failed</h2>
