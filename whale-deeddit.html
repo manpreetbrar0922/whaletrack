@@ -219,5 +219,6 @@ function detectCat(t){t=(t||'').toLowerCase();if(/bitcoin|btc|eth|ethereum|crypt
 async function loadCategoryBreakdown(){const el=document.getElementById('cat-breakdown');if(!el)return;try{const data=await whaleStats();const cats={};for(const x of data.results||[]){const c=detectCat(x.title);if(!cats[c])cats[c]={w:0,l:0};if(x.pnl>0)cats[c].w++;else if(x.pnl<0)cats[c].l++;}const rows=Object.entries(CAT_CFG).filter(([k])=>cats[k]&&(cats[k].w+cats[k].l>0)).map(([k,cfg])=>{const{w,l}=cats[k];const tot=w+l;const pct=tot?Math.round(w/tot*100):0;const col=pct>=60?'#3fb950':pct>=45?'#F7931A':'#f85149';return`<div class="cat-row"><span class="cat-icon">${cfg.icon}</span><span class="cat-label">${cfg.label}</span><div class="cat-bar-wrap"><div class="cat-bar" style="width:${pct}%;background:${cfg.color}"></div></div><span class="cat-winrate" style="color:${col}">${pct}%</span><span class="cat-stats">${w}W ${l}L</span></div>`;}).join('');if(rows)el.innerHTML=`<h2>Performance by Category</h2>${rows}`;}catch(e){}}
 loadStats();loadTrades();loadCategoryBreakdown();
 </script>
+<script src="/assets/clicks.js" defer></script>
 </body>
 </html>
